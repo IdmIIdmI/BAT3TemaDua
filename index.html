@@ -39,15 +39,17 @@ button:active{transform:translateY(2px);box-shadow:0 1px 0 #a67d36}
 </head>
 <body>
 <div id="scene"></div>
-<div id="loading">Menyediakan bilik pembelajaran 3D…</div>
-
-
- <div class="latin">Bahasa Arab Tahun 3</div>
- <div class="ar theme">الْمَلَابِسُ</div>
- <div class="latin">Tema: Al-Malabis</div>
- <div class="copy">Hakcipta IdmI@AbdunFaqeer</div>
-</div>
-
+<div id="loading">Menyediakan bilik pembelajaran 3D…<br><small style="display:block;margin-top:12px">Jika terlalu lama, semak sambungan internet.</small></div>
+<script>
+window.addEventListener('error',function(e){
+ const l=document.getElementById('loading');
+ if(l){l.innerHTML='Gagal memuatkan enjin 3D.<br><small>Semak internet, kemudian muat semula halaman.</small>';}
+});
+window.addEventListener('unhandledrejection',function(){
+ const l=document.getElementById('loading');
+ if(l){l.innerHTML='Modul 3D gagal dimuatkan.<br><small>Pastikan laman dibuka dengan internet aktif.</small>';}
+});
+</script>
 <div id="hud">
  ⭐ <b id="stars">0</b><br>
  💎 <b id="gems">0</b><br>
@@ -77,24 +79,8 @@ button:active{transform:translateY(2px);box-shadow:0 1px 0 #a67d36}
  </div>
 </div>
 
-<script type="importmap">
-{
-  "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
-  }
-}
-</script>
 <script type="module">
-window.addEventListener('error', e => {
- const loading=document.getElementById('loading');
- if(loading){loading.style.display='flex';loading.textContent='Ralat: '+(e.message||'Gagal memuatkan permainan. Semak sambungan internet dan muat semula.');}
-});
-window.addEventListener('unhandledrejection', e => {
- const loading=document.getElementById('loading');
- if(loading){loading.style.display='flex';loading.textContent='Ralat modul 3D: '+(e.reason?.message||'Gagal memuatkan Three.js.');}
-});
-import * as THREE from 'three';
-import {OrbitControls} from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js';
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
 
 /* WORLD */
 const scene=new THREE.Scene();
@@ -110,16 +96,45 @@ renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 document.querySelector('#scene').appendChild(renderer.domElement);
 renderer.domElement.style.touchAction='none';
-const controls=new OrbitControls(camera,renderer.domElement);
-controls.enableDamping=true;
-controls.dampingFactor=.055;
-controls.enableRotate=true;
-controls.enableZoom=true;
-controls.enablePan=false;
-controls.minPolarAngle=.035;
-controls.maxPolarAngle=Math.PI-.035;
-controls.minDistance=6;
-controls.maxDistance=48;
+// Kawalan orbit terbina dalam: tiada OrbitControls atau import modul kedua.
+class SmoothOrbit {
+ constructor(cam,el){
+  this.camera=cam;this.element=el;this.target=new THREE.Vector3(0,4.2,0);
+  this.enableDamping=true;this.dampingFactor=.12;
+  this.minDistance=6;this.maxDistance=48;
+  this.theta=0;this.phi=1.15;this.radius=cam.position.distanceTo(this.target);
+  this.goalTheta=this.theta;this.goalPhi=this.phi;this.goalRadius=this.radius;
+  this.drag=false;this.lastX=0;this.lastY=0;
+  el.style.touchAction='none';
+  el.addEventListener('pointerdown',e=>{this.drag=true;this.lastX=e.clientX;this.lastY=e.clientY;el.setPointerCapture?.(e.pointerId)});
+  el.addEventListener('pointermove',e=>{
+   if(!this.drag)return;
+   const dx=e.clientX-this.lastX,dy=e.clientY-this.lastY;
+   this.lastX=e.clientX;this.lastY=e.clientY;
+   this.goalTheta-=dx*.006;
+   this.goalPhi=Math.max(.035,Math.min(Math.PI-.035,this.goalPhi+dy*.006));
+  });
+  const stop=()=>{this.drag=false};
+  el.addEventListener('pointerup',stop);el.addEventListener('pointercancel',stop);
+  el.addEventListener('wheel',e=>{e.preventDefault();this.goalRadius=Math.max(this.minDistance,Math.min(this.maxDistance,this.goalRadius+e.deltaY*.025))},{passive:false});
+  this.update();
+ }
+ update(){
+  const k=this.enableDamping?this.dampingFactor:1;
+  this.theta+=(this.goalTheta-this.theta)*k;
+  this.phi+=(this.goalPhi-this.phi)*k;
+  this.radius+=(this.goalRadius-this.radius)*k;
+  const sin=Math.sin(this.phi);
+  this.camera.position.set(
+   this.target.x+this.radius*sin*Math.sin(this.theta),
+   this.target.y+this.radius*Math.cos(this.phi),
+   this.target.z+this.radius*sin*Math.cos(this.theta)
+  );
+  this.camera.up.set(0,1,0);
+  this.camera.lookAt(this.target);
+ }
+}
+const controls=new SmoothOrbit(camera,renderer.domElement);
 controls.target.set(0,4.2,0);
 scene.add(new THREE.HemisphereLight(0xffffff,0x68764d,2));
 const sun=new THREE.DirectionalLight(0xffffff,2.1);
@@ -418,10 +433,10 @@ back.addEventListener('click',()=>{if(back.textContent==='Tutup Menu')panel.styl
 document.getElementById('close').addEventListener('click',()=>panel.style.display='none');
 document.getElementById('activities').addEventListener('click',openMenu);
 document.getElementById('home').addEventListener('click',()=>{
- panel.style.display='none';camera.position.set(0,13,31);controls.target.set(0,3,0);
+ panel.style.display='none';controls.target.set(0,3,0);controls.goalTheta=0;controls.goalPhi=1.15;controls.goalRadius=31;controls.theta=0;controls.phi=1.15;controls.radius=31;
 });
 document.getElementById('top').addEventListener('click',()=>{
- camera.position.set(0,36,.01);camera.up.set(0,0,-1);controls.target.set(0,0,0);
+ controls.target.set(0,0,0);controls.goalTheta=0;controls.goalPhi=.04;controls.goalRadius=36;
 });
 document.getElementById('chest').addEventListener('click',()=>{
  if(!activityComplete.every(Boolean))return;
