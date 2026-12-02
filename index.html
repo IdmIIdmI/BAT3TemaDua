@@ -1,2297 +1,718 @@
+
 <!DOCTYPE html>
 <html lang="ms">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Bahasa Arab Tahun 3 - Tema 2</title>
-
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Bahasa Arab Tahun 3 - Tema 2 Al-Malabis</title>
 <style>
-:root{
- --navy:#142d43;
- --navy2:#24465e;
- --gold:#f2cb75;
- --cream:#fff2d5;
- --white:#fff;
-}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{
- width:100%;height:100%;overflow:hidden;
- font-family:Arial,sans-serif;background:#9bd2e5;
-}
+html,body,#game{width:100%;height:100%;overflow:hidden;font-family:Arial,sans-serif}
+body{background:#9bd2e5}
 button{font-family:inherit;cursor:pointer}
-#game{position:fixed;inset:0;overflow:hidden}
-#world{
- position:absolute;inset:0;width:100%;height:100%;
- display:block;touch-action:none;
-}
-#loading{
- position:fixed;z-index:1000;inset:0;
- display:flex;flex-direction:column;
- align-items:center;justify-content:center;
- background:#142d43;color:#ffe5a5;text-align:center;
-}
-.loader{
- width:48px;height:48px;border-radius:50%;
- border:5px solid #ffffff30;border-top-color:#f2cb75;
- animation:spin 1s linear infinite;margin-bottom:18px;
-}
+#world{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#loading{position:fixed;z-index:1000;inset:0;background:#142d43;color:#ffe5a5;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:25px}
+.loader{width:45px;height:45px;border:5px solid #ffffff35;border-top-color:#f2cb75;border-radius:50%;animation:spin 1s linear infinite;margin-bottom:18px}
 @keyframes spin{to{transform:rotate(360deg)}}
-#hud{
- position:fixed;z-index:10;left:9px;top:9px;
- padding:9px 12px;border-radius:12px;
- border:1px solid var(--gold);background:#142d43ed;
- color:white;font-size:12px;line-height:1.8;
-}
-.hudrow{display:flex;justify-content:space-between;gap:15px}
-.hudvalue{color:#ffe5a5;font-weight:bold}
-#camera{
- position:fixed;z-index:11;right:10px;top:10px;
- display:flex;flex-direction:column;gap:7px;
-}
-.cam{
- width:43px;height:43px;border-radius:12px;
- color:#ffe5a5;background:#142d43ed;
- border:1px solid var(--gold);font-size:24px;
-}
-#bottom{
- position:fixed;z-index:12;bottom:8px;left:0;right:0;
- display:flex;justify-content:center;gap:7px;flex-wrap:wrap;
- padding:0 7px;
-}
-.menu{
- border:0;border-radius:10px;padding:10px 13px;
- background:linear-gradient(#ffe9b4,#e9bd68);
- color:#392b13;font-weight:bold;font-size:12px;
- box-shadow:0 3px 0 #a77b36;
-}
-.menu:active{transform:translateY(2px)}
-#hint{
- position:fixed;z-index:10;bottom:66px;left:50%;
- transform:translateX(-50%);width:max-content;max-width:92%;
- padding:8px 12px;border-radius:10px;
- color:white;background:#142d43e8;text-align:center;
- font-size:12px;
-}
-#wordPopup{
- position:fixed;z-index:30;top:17%;left:50%;
- transform:translateX(-50%);display:none;
- min-width:210px;max-width:90%;padding:15px 22px;
- border:3px solid #e0b34e;border-radius:17px;
- background:#fff4da;color:#17364e;text-align:center;
- box-shadow:0 7px 25px #0007;
-}
-#wordPopup.show{display:block;animation:appear .2s ease}
-@keyframes appear{
- from{opacity:0;transform:translate(-50%,10px)}
- to{opacity:1;transform:translate(-50%,0)}
-}
-#wordArabic{
- direction:rtl;font-size:clamp(30px,8vw,45px);
- font-weight:bold;line-height:1.6;
-}
+#hud{position:fixed;z-index:10;top:8px;left:8px;background:#142d43ed;color:white;border:1px solid #f2cb75;border-radius:11px;padding:7px 10px;font-size:12px;line-height:1.8}
+.hudrow{display:flex;justify-content:space-between;gap:16px}
+.hudvalue{color:#ffe5a5}
+#camera{position:fixed;z-index:11;right:9px;top:9px;display:flex;flex-direction:column;gap:6px}
+.cam{width:41px;height:41px;border-radius:11px;border:1px solid #f2cb75;background:#142d43ed;color:#ffe5a5;font-size:23px}
+#bottom{position:fixed;z-index:12;bottom:8px;left:0;right:0;display:flex;justify-content:center;gap:7px;flex-wrap:wrap;padding:0 6px}
+.menu{border:0;border-radius:10px;padding:10px 12px;background:linear-gradient(#ffe9b4,#e9bd68);color:#392b13;font-weight:bold;font-size:12px;box-shadow:0 3px 0 #a77b36}
+.menu:disabled{opacity:.45}
+#hint{position:fixed;z-index:10;bottom:65px;left:50%;transform:translateX(-50%);width:max-content;max-width:92%;padding:8px 12px;border-radius:10px;color:white;background:#142d43e8;text-align:center;font-size:12px}
+#wordPopup{position:fixed;z-index:30;top:15%;left:50%;transform:translateX(-50%);display:none;min-width:210px;padding:14px 22px;border:3px solid #e0b34e;border-radius:17px;background:#fff4da;color:#17364e;text-align:center;box-shadow:0 7px 25px #0007}
+#wordPopup.show{display:block}
+#wordArabic{direction:rtl;font-size:clamp(30px,8vw,45px);font-weight:bold;line-height:1.6}
 #wordMalay{font-size:19px;font-weight:bold;margin-top:5px}
 #wordEnglish{font-size:12px;color:#776c5b;margin-top:5px}
-#panel{
- position:fixed;z-index:50;inset:0;display:none;
- overflow:auto;padding:12px;background:#071827ed;
-}
+#panel{position:fixed;z-index:50;inset:0;display:none;overflow:auto;padding:12px;background:#071827ed}
 #panel.open{display:block}
-.panelcard{
- width:min(720px,100%);margin:12px auto;padding:18px;
- border:2px solid var(--gold);border-radius:18px;
- background:linear-gradient(145deg,#23465f,#142d43);
- text-align:center;min-height:300px;
-}
+.panelcard{width:min(720px,100%);margin:12px auto;padding:18px;border:2px solid #f2cb75;border-radius:18px;background:linear-gradient(145deg,#23465f,#142d43);text-align:center;min-height:280px}
 #panelTitle{color:#ffe5a5;font-size:22px;margin:5px 0 15px}
 #panelContent{color:white;line-height:1.8}
 #panelFeedback{min-height:30px;color:#ffe5a5;font-weight:bold;margin-top:10px}
 #progress{height:9px;border-radius:20px;background:#091b29;overflow:hidden;margin:10px 0}
 #progressFill{height:100%;width:0;background:#f2cb75;transition:width .25s}
 .panelactions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:15px}
-.action{
- border:0;border-radius:10px;padding:11px 16px;
- background:#f2cb75;color:#352710;font-weight:bold;
-}
+.action{border:0;border-radius:10px;padding:11px 16px;background:#f2cb75;color:#352710;font-weight:bold}
 .action.blue{background:#dce8ed;color:#17364e}
 .action.red{background:#c65d5d;color:white}
-.arabic{
- direction:rtl;font-size:clamp(30px,8vw,47px);
- font-weight:bold;color:#ffe5a5;line-height:1.8;margin:12px 0;
-}
+.arabic{direction:rtl;font-size:clamp(30px,8vw,47px);font-weight:bold;color:#ffe5a5;line-height:1.8;margin:12px 0}
 .optionGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin:14px 0}
-.option{
- border:0;border-radius:11px;min-height:55px;padding:9px;
- background:#f4e5c7;color:#17364e;font-size:17px;font-weight:bold;
-}
-#writingAnswer{
- display:block;width:min(440px,100%);margin:12px auto;
- padding:12px;border:2px solid var(--gold);border-radius:9px;
- text-align:right;direction:rtl;font-size:23px;
-}
-#intro{
- position:fixed;z-index:70;inset:0;display:flex;
- align-items:center;justify-content:center;padding:15px;
- background:#071827dd;
-}
-.introcard{
- width:min(560px,100%);padding:24px 18px;
- border:3px solid var(--gold);border-radius:20px;
- background:#17364e;text-align:center;
-}
+.option{border:0;border-radius:11px;min-height:55px;padding:9px;background:#f4e5c7;color:#17364e;font-size:17px;font-weight:bold}
+.option:disabled{opacity:.6}
+#writingAnswer{display:block;width:min(440px,100%);margin:12px auto;padding:12px;border:2px solid #f2cb75;border-radius:9px;text-align:right;direction:rtl;font-size:23px}
+#intro{position:fixed;z-index:70;inset:0;display:flex;align-items:center;justify-content:center;padding:15px;background:#071827dd}
+.introcard{width:min(560px,100%);padding:24px 18px;border:3px solid #f2cb75;border-radius:20px;background:#17364e;text-align:center}
 .introcard h2{color:#ffe5a5;font-size:22px}
 .introcard .arabic{font-size:43px}
 .introcard p{font-size:14px;line-height:1.9;color:#e4edf2;margin:12px 0}
-#start{
- padding:13px 28px;border:0;border-radius:12px;
- background:#f2cb75;color:#352710;font-weight:bold;font-size:15px;
-}
-@media(max-width:600px){
- #hud{font-size:10px;padding:6px 8px}
- .cam{width:39px;height:39px}
- .menu{font-size:10px;padding:9px 10px}
- #hint{font-size:10px;bottom:61px}
- .panelcard{padding:13px;margin:3px auto}
- .optionGrid{grid-template-columns:1fr}
-}
-@media(orientation:landscape) and (max-height:500px){
- #bottom{bottom:4px}
- .menu{padding:7px 9px}
- #hint{bottom:48px}
-}
+#start{padding:13px 28px;border:0;border-radius:12px;background:#f2cb75;color:#352710;font-weight:bold;font-size:15px}
+@media(max-width:600px){#hud{font-size:10px;padding:6px 8px}.cam{width:37px;height:37px}.menu{font-size:10px;padding:9px 10px}#hint{font-size:10px;bottom:61px}.panelcard{padding:13px;margin:3px auto}.optionGrid{grid-template-columns:1fr}}
+@media(orientation:landscape) and (max-height:500px){#bottom{bottom:4px}.menu{padding:7px 9px}#hint{bottom:48px}.introcard{padding:12px}.introcard .arabic{margin:0}}
 </style>
 </head>
-
 <body>
 <div id="game">
- <canvas id="world"></canvas>
+<canvas id="world"></canvas>
 
- <div id="loading">
-  <div class="loader"></div>
-  <h2>الْمَلَابِسُ</h2>
-  <p style="margin-top:10px">Menyediakan bilik pembelajaran 3D…</p>
- </div>
+<div id="loading">
+ <div class="loader" id="loader"></div>
+ <h2>الْمَلَابِسُ</h2>
+ <p id="loadingText" style="margin-top:12px">Menyediakan bilik pembelajaran 3D...</p>
+</div>
 
- <div id="hud">
-  <div class="hudrow"><span>⭐ Bintang</span><b class="hudvalue" id="stars">0</b></div>
-  <div class="hudrow"><span>💎 Permata</span><b class="hudvalue" id="gems">0</b></div>
-  <div class="hudrow"><span>🗝️ Kunci</span><b class="hudvalue" id="keys">0</b></div>
- </div>
+<div id="hud">
+ <div class="hudrow"><span>⭐ Bintang</span><b class="hudvalue" id="stars">0</b></div>
+ <div class="hudrow"><span>💎 Permata</span><b class="hudvalue" id="gems">0</b></div>
+ <div class="hudrow"><span>🗝️ Kunci</span><b class="hudvalue" id="keys">0</b></div>
+</div>
 
- <div id="camera">
-  <button class="cam" id="zoomIn">＋</button>
-  <button class="cam" id="zoomOut">－</button>
-  <button class="cam" id="topView">⬆</button>
-  <button class="cam" id="resetView">⟳</button>
- </div>
+<div id="camera">
+ <button class="cam" id="zoomIn">＋</button>
+ <button class="cam" id="zoomOut">－</button>
+ <button class="cam" id="topView">⬆</button>
+ <button class="cam" id="resetView">⟳</button>
+</div>
 
- <div id="wordPopup">
-  <div id="wordArabic"></div>
-  <div id="wordMalay"></div>
-  <div id="wordEnglish"></div>
- </div>
+<div id="wordPopup">
+ <div id="wordArabic"></div>
+ <div id="wordMalay"></div>
+ <div id="wordEnglish"></div>
+</div>
 
- <div id="hint">
-  Sentuh gambar pakaian untuk mendengar sebutan Bahasa Arab.
- </div>
+<div id="hint">Sentuh pakaian untuk mendengar sebutan Bahasa Arab.</div>
 
- <div id="bottom">
-  <button class="menu" id="homeBtn">🏠 Bilik</button>
-  <button class="menu" id="learnBtn">📚 Pembelajaran</button>
-  <button class="menu" id="activityBtn">🎮 Aktiviti</button>
-  <button class="menu" id="rewardBtn" disabled>🎁 Ganjaran</button>
- </div>
+<div id="bottom">
+ <button class="menu" id="homeBtn">🏠 Bilik</button>
+ <button class="menu" id="learnBtn">📚 Pembelajaran</button>
+ <button class="menu" id="activityBtn">🎮 Aktiviti</button>
+ <button class="menu" id="rewardBtn" disabled>🎁 Ganjaran</button>
+</div>
 
- <div id="panel">
-  <div class="panelcard">
-   <h2 id="panelTitle">Aktiviti Pembelajaran</h2>
-   <div id="progress"><div id="progressFill"></div></div>
-   <div id="panelContent"></div>
-   <div id="panelFeedback"></div>
-   <div class="panelactions">
-    <button class="action" id="nextBtn">Seterusnya</button>
-    <button class="action blue" id="backBtn">Menu</button>
-    <button class="action red" id="closeBtn">Tutup</button>
-   </div>
-  </div>
- </div>
-
- <div id="intro">
-  <div class="introcard">
-   <h2>BAHASA ARAB TAHUN 3</h2>
-   <div class="arabic">الْمَلَابِسُ</div>
-   <h2>TEMA 2 — AL-MALABIS</h2>
-   <p>
-    Selamat datang ke bilik pembelajaran Bahasa Arab.
-    Kenali 11 jenis pakaian, dengar sebutan dan lengkapkan
-    aktiviti untuk mengumpul ganjaran.
-   </p>
-   <button id="start">MULA PEMBELAJARAN</button>
+<div id="panel">
+ <div class="panelcard">
+  <h2 id="panelTitle">Aktiviti Pembelajaran</h2>
+  <div id="progress"><div id="progressFill"></div></div>
+  <div id="panelContent"></div>
+  <div id="panelFeedback"></div>
+  <div class="panelactions">
+   <button class="action" id="nextBtn">Seterusnya</button>
+   <button class="action blue" id="backBtn">Menu</button>
+   <button class="action red" id="closeBtn">Tutup</button>
   </div>
  </div>
 </div>
 
-<script type="module">
-
-import * as THREE from
-'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
-
-/* =====================================================
-   1. DATA PERMAINAN
-===================================================== */
-
-const CONFIG={
- title:'Bahasa Arab Tahun 3',
- theme:'الْمَلَابِسُ',
- cameraDistance:29,
- minDistance:8,
- maxDistance:55,
- damping:.13,
- maxPixelRatio:1.75
-};
-
-const CLOTHES=[
- {id:1,ar:'قَمِيصٌ',ms:'Baju',en:'Shirt',type:'shirt',color:0xb94449},
- {id:2,ar:'بَنْطَلُونٌ',ms:'Seluar panjang',en:'Trousers',type:'trousers',color:0x315b91},
- {id:3,ar:'حِزَامٌ',ms:'Tali pinggang',en:'Belt',type:'belt',color:0x80502d},
- {id:4,ar:'فُسْتَانٌ',ms:'Gaun',en:'Dress',type:'dress',color:0x9b4b81},
- {id:5,ar:'حِذَاءٌ',ms:'Kasut',en:'Shoes',type:'shoes',color:0x303741},
- {id:6,ar:'جَوْرَبٌ',ms:'Stoking',en:'Socks',type:'socks',color:0xe6e0d3},
- {id:7,ar:'مِنْدِيلٌ',ms:'Sapu tangan',en:'Handkerchief',type:'handkerchief',color:0x4687a6},
- {id:8,ar:'خِمَارٌ',ms:'Tudung',en:'Headscarf',type:'headscarf',color:0x75509b},
- {id:9,ar:'نَظَّارَةٌ',ms:'Cermin mata',en:'Glasses',type:'glasses',color:0x252a30},
- {id:10,ar:'مِحْفَظَةٌ',ms:'Dompet',en:'Wallet',type:'wallet',color:0x87552e},
- {id:11,ar:'رِبْطَةُ الْعُنُقِ',ms:'Tali leher',en:'Necktie',type:'necktie',color:0xb83d43}
-];
-
-const state={
- stars:0,
- gems:0,
- keys:0,
- selected:null,
- activity:null,
- question:0,
- score:0,
- started:false,
- audio:false
-};
-
-/* =====================================================
-   2. HTML ELEMENTS
-===================================================== */
-
-const canvas=document.getElementById('world');
-const loading=document.getElementById('loading');
-const popup=document.getElementById('wordPopup');
-const popupArabic=document.getElementById('wordArabic');
-const popupMalay=document.getElementById('wordMalay');
-const popupEnglish=document.getElementById('wordEnglish');
-
-const panel=document.getElementById('panel');
-const panelTitle=document.getElementById('panelTitle');
-const panelContent=document.getElementById('panelContent');
-const panelFeedback=document.getElementById('panelFeedback');
-const progressFill=document.getElementById('progressFill');
-
-/* =====================================================
-   3. THREE.JS SCENE
-===================================================== */
-
-const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x9bd3e7);
-scene.fog=new THREE.Fog(0x9bd3e7,48,115);
-
-const camera=new THREE.PerspectiveCamera(
- 48,
- innerWidth/innerHeight,
- .1,
- 250
-);
-camera.position.set(0,13,30);
-
-const renderer=new THREE.WebGLRenderer({
- canvas,
- antialias:true,
- alpha:false,
- powerPreference:'high-performance'
-});
-
-renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(
- Math.min(devicePixelRatio||1,CONFIG.maxPixelRatio)
-);
-renderer.shadowMap.enabled=true;
-renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-renderer.outputColorSpace=THREE.SRGBColorSpace;
-renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.05;
-
-/* =====================================================
-   4. LIGHTING
-===================================================== */
-
-const hemi=new THREE.HemisphereLight(
- 0xffffff,0x68764d,2
-);
-scene.add(hemi);
-
-const sunlight=new THREE.DirectionalLight(
- 0xfff1d7,2.1
-);
-sunlight.position.set(-12,25,18);
-sunlight.castShadow=true;
-sunlight.shadow.mapSize.set(2048,2048);
-sunlight.shadow.camera.left=-25;
-sunlight.shadow.camera.right=25;
-sunlight.shadow.camera.top=25;
-sunlight.shadow.camera.bottom=-25;
-scene.add(sunlight);
-
-const fillLight=new THREE.DirectionalLight(
- 0xd8efff,.65
-);
-fillLight.position.set(15,12,-15);
-scene.add(fillLight);
-
-/* =====================================================
-   5. MATERIAL AND GEOMETRY HELPERS
-===================================================== */
-
-function mat(color,roughness=.8,metalness=0){
- return new THREE.MeshStandardMaterial({
-  color,roughness,metalness
- });
-}
-
-function addMesh(geometry,material,position,group=null){
- const mesh=new THREE.Mesh(geometry,material);
- mesh.position.set(...position);
- mesh.castShadow=true;
- mesh.receiveShadow=true;
- if(group)group.add(mesh);
- else scene.add(mesh);
- return mesh;
-}
-
-function cube(w,h,d,x,y,z,color,group=null){
- return addMesh(
-  new THREE.BoxGeometry(w,h,d),
-  mat(color),
-  [x,y,z],
-  group
- );
-}
-
-function ball(r,x,y,z,color,group=null){
- return addMesh(
-  new THREE.SphereGeometry(r,24,18),
-  mat(color),
-  [x,y,z],
-  group
- );
-}
-
-function cylinder(rt,rb,h,x,y,z,color,group=null){
- return addMesh(
-  new THREE.CylinderGeometry(rt,rb,h,24),
-  mat(color),
-  [x,y,z],
-  group
- );
-}
-
-function torus(radius,tube,x,y,z,color,group=null){
- return addMesh(
-  new THREE.TorusGeometry(radius,tube,12,32),
-  mat(color),
-  [x,y,z],
-  group
- );
-}
-
-/* =====================================================
-   6. LANTAI DAN KAWASAN LUAR
-===================================================== */
-
-const ground=new THREE.Mesh(
- new THREE.PlaneGeometry(100,100),
- mat(0x83b16d)
-);
-ground.rotation.x=-Math.PI/2;
-ground.position.y=-.3;
-ground.receiveShadow=true;
-scene.add(ground);
-
-cube(20,.35,19,0,.05,0,0xd8c49d);
-
-/* =====================================================
-   7. DINDING BILIK
-===================================================== */
-
-cube(.35,7,19,-10,3.5,0,0xe9dfca);
-cube(.35,7,19,10,3.5,0,0xe9dfca);
-cube(20,7,.35,0,3.5,-9.5,0xe9dfca);
-
-/* =====================================================
-   8. RANGKA BUMBUNG
-===================================================== */
-
-cube(20,.4,19,0,7.1,0,0x85572f);
-cube(.5,7.5,.5,-9.5,3.7,9,0x79502c);
-cube(.5,7.5,.5,9.5,3.7,9,0x79502c);
-cube(20,.35,.5,0,7.2,9,0x79502c);
-cube(.4,.35,18.5,-9.5,7.1,0,0x79502c);
-cube(.4,.35,18.5,9.5,7.1,0,0x79502c);
-
-/* =====================================================
-   9. PAPAN TAJUK BESAR
-===================================================== */
-
-function titleTexture(){
-
- const c=document.createElement('canvas');
- c.width=1800;
- c.height=560;
-
- const ctx=c.getContext('2d');
-
- ctx.fillStyle='#17364e';
- ctx.fillRect(0,0,c.width,c.height);
-
- ctx.strokeStyle='#f2cb75';
- ctx.lineWidth=18;
- ctx.strokeRect(12,12,c.width-24,c.height-24);
-
- ctx.textAlign='center';
- ctx.textBaseline='middle';
-
- ctx.fillStyle='#ffe6a4';
- ctx.font='bold 82px Arial';
- ctx.fillText(
-  'اللُّغَةُ الْعَرَبِيَّةُ لِلصَّفِّ الثَّالِثِ',
-  900,105
- );
-
- ctx.fillStyle='#ffffff';
- ctx.font='bold 60px Arial';
- ctx.fillText('BAHASA ARAB TAHUN 3',900,220);
-
- ctx.fillStyle='#ffe6a4';
- ctx.font='bold 105px Arial';
- ctx.fillText('الْمَلَابِسُ',900,340);
-
- ctx.fillStyle='#ffffff';
- ctx.font='48px Arial';
- ctx.fillText('TEMA 2 — AL-MALABIS',900,435);
-
- ctx.font='30px Arial';
- ctx.fillText('Hakcipta IdmI@AbdunFaqeer',900,505);
-
- const texture=new THREE.CanvasTexture(c);
- texture.colorSpace=THREE.SRGBColorSpace;
- return texture;
-}
-
-const board=new THREE.Mesh(
- new THREE.PlaneGeometry(15,4.65),
- new THREE.MeshBasicMaterial({
-  map:titleTexture(),
-  side:THREE.DoubleSide
- })
-);
-board.position.set(0,9.6,8.7);
-scene.add(board);
-
-/* =====================================================
-   10. KAWALAN KAMERA 360 DARJAH
-===================================================== */
-
-class OrbitCamera{
-
- constructor(cam,element){
-  this.cam=cam;
-  this.el=element;
-  this.target=new THREE.Vector3(0,4.1,0);
-
-  this.theta=0;
-  this.phi=1.18;
-  this.radius=CONFIG.cameraDistance;
-
-  this.goalTheta=this.theta;
-  this.goalPhi=this.phi;
-  this.goalRadius=this.radius;
-
-  this.points=new Map();
-  this.lastX=0;
-  this.lastY=0;
-  this.lastPinch=0;
-
-  this.bind();
-  this.update();
- }
-
- bind(){
-
-  this.el.style.touchAction='none';
-
-  this.el.addEventListener('pointerdown',e=>{
-   this.points.set(e.pointerId,{x:e.clientX,y:e.clientY});
-
-   if(this.points.size===1){
-    this.lastX=e.clientX;
-    this.lastY=e.clientY;
-   }
-
-   if(this.points.size===2){
-    this.lastPinch=this.pinch();
-   }
-
-   try{this.el.setPointerCapture(e.pointerId)}catch(err){}
-  });
-
-  this.el.addEventListener('pointermove',e=>{
-   if(!this.points.has(e.pointerId))return;
-
-   this.points.set(e.pointerId,{x:e.clientX,y:e.clientY});
-
-   if(this.points.size===1){
-    const dx=e.clientX-this.lastX;
-    const dy=e.clientY-this.lastY;
-
-    this.goalTheta-=dx*.006;
-    this.goalPhi-=dy*.006;
-
-    this.goalPhi=Math.max(
-     .05,Math.min(Math.PI-.05,this.goalPhi)
-    );
-
-    this.lastX=e.clientX;
-    this.lastY=e.clientY;
-   }
-
-   if(this.points.size===2){
-    const d=this.pinch();
-    if(this.lastPinch>0){
-     this.zoom((this.lastPinch-d)*.045);
-    }
-    this.lastPinch=d;
-   }
-  });
-
-  const release=e=>{
-   this.points.delete(e.pointerId);
-   this.lastPinch=this.points.size===2?this.pinch():0;
-  };
-
-  this.el.addEventListener('pointerup',release);
-  this.el.addEventListener('pointercancel',release);
-
-  this.el.addEventListener('wheel',e=>{
-   e.preventDefault();
-   this.zoom(e.deltaY*.025);
-  },{passive:false});
- }
-
- pinch(){
-  const p=[...this.points.values()];
-  if(p.length<2)return 0;
-  return Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);
- }
-
- zoom(amount){
-  this.goalRadius=Math.max(
-   CONFIG.minDistance,
-   Math.min(CONFIG.maxDistance,this.goalRadius+amount)
-  );
- }
-
- reset(){
-  this.goalTheta=0;
-  this.goalPhi=1.18;
-  this.goalRadius=29;
- }
-
- top(){
-  this.goalPhi=.12;
-  this.goalRadius=25;
- }
-
- update(){
-  const k=CONFIG.damping;
-
-  this.theta+=(this.goalTheta-this.theta)*k;
-  this.phi+=(this.goalPhi-this.phi)*k;
-  this.radius+=(this.goalRadius-this.radius)*k;
-
-  const s=Math.sin(this.phi);
-
-  this.cam.position.set(
-   this.target.x+this.radius*s*Math.sin(this.theta),
-   this.target.y+this.radius*Math.cos(this.phi),
-   this.target.z+this.radius*s*Math.cos(this.theta)
-  );
-
-  this.cam.lookAt(this.target);
- }
-}
-
-const orbit=new OrbitCamera(camera,canvas);
-
-document.getElementById('zoomIn').onclick=()=>orbit.zoom(-2);
-document.getElementById('zoomOut').onclick=()=>orbit.zoom(2);
-document.getElementById('topView').onclick=()=>orbit.top();
-document.getElementById('resetView').onclick=()=>orbit.reset();
-document.getElementById('homeBtn').onclick=()=>orbit.reset();
-
-/* =====================================================
-   11. HIASAN BILIK
-===================================================== */
-
-function createWindow(x,y,z){
- const frame=new THREE.Group();
-
- cube(2.6,2.1,.18,x,y,z,0x79502c,frame);
- cube(2.25,1.75,.2,x,y,z+.12,0x79c8e1,frame);
- cube(.1,1.8,.08,x,y,z+.25,0x79502c,frame);
- cube(2.3,.1,.08,x,y,z+.25,0x79502c,frame);
-
- scene.add(frame);
-}
-
-createWindow(-9.65,4.2,-2.7);
-createWindow(9.65,4.2,-2.7);
-
-function createWallLamp(x,y,z){
- const holder=cylinder(.12,.12,.4,x,y,z,0x76502d);
- const glow=ball(.24,x,y-.28,z,0xffdf91);
- const light=new THREE.PointLight(0xffd58a,.6,7);
- light.position.set(x,y-.3,z);
- scene.add(light);
- return {holder,glow,light};
-}
-
-const lamps=[
- createWallLamp(-9.45,5.7,1),
- createWallLamp(9.45,5.7,1),
- createWallLamp(0,6.3,-9.2)
-];
-
-function createCarpet(x,z,w,d){
- const carpet=cube(w,.06,d,x,.26,z,0x9e3d3d);
- const border=cube(w-.25,.065,d-.25,x,.3,z,0xd9b86d);
- const inner=cube(w-.5,.07,d-.5,x,.34,z,0x8d3838);
- return {carpet,border,inner};
-}
-
-createCarpet(0,-2,6,3);
-
-/* =====================================================
-   12. PAPAN PAPARAN PAKAIAN
-===================================================== */
-
-const clothingTargets=[];
-const clothingGroups=[];
-
-function makeLabelTexture(text){
-
- const c=document.createElement('canvas');
- c.width=512;
- c.height=128;
-
- const ctx=c.getContext('2d');
-
- ctx.fillStyle='#17364e';
- ctx.fillRect(0,0,512,128);
-
- ctx.strokeStyle='#e8c778';
- ctx.lineWidth=7;
- ctx.strokeRect(4,4,504,120);
-
- ctx.fillStyle='#ffe5a5';
- ctx.font='bold 43px Arial';
- ctx.textAlign='center';
- ctx.textBaseline='middle';
- ctx.fillText(text,256,64);
-
- const texture=new THREE.CanvasTexture(c);
- texture.colorSpace=THREE.SRGBColorSpace;
- return texture;
-}
-
-function addClothingLabel(group,text){
- const mesh=new THREE.Mesh(
-  new THREE.PlaneGeometry(1.8,.42),
-  new THREE.MeshBasicMaterial({
-   map:makeLabelTexture(text),
-   transparent:false,
-   side:THREE.DoubleSide
-  })
- );
- mesh.position.set(0,.4,.25);
- group.add(mesh);
-}
-
-function createDisplayFrame(x,z){
-
- const group=new THREE.Group();
-
- cube(2.05,.15,.85,0,.08,0,0x80552f,group);
- cube(.12,2.6,.12,-.9,1.35,0,0x80552f,group);
- cube(.12,2.6,.12,.9,1.35,0,0x80552f,group);
- cube(1.9,.12,.12,0,2.6,0,0x80552f,group);
-
- group.position.set(x,0,z);
- scene.add(group);
-
- return group;
-}
-
-/* =====================================================
-   13. MODEL PAKAIAN
-===================================================== */
-
-function createShirt(group,color){
-
- const g=new THREE.Group();
- const fabric=mat(color,.75);
-
- const body=new THREE.Mesh(
-  new THREE.BoxGeometry(.85,1.05,.22),
-  fabric
- );
- body.position.y=1.4;
- g.add(body);
-
- const leftSleeve=new THREE.Mesh(
-  new THREE.BoxGeometry(.43,.55,.22),
-  fabric
- );
- leftSleeve.position.set(-.59,1.55,0);
- leftSleeve.rotation.z=.18;
- g.add(leftSleeve);
-
- const rightSleeve=leftSleeve.clone();
- rightSleeve.position.x=.59;
- rightSleeve.rotation.z=-.18;
- g.add(rightSleeve);
-
- const collar=torus(.17,.045,0,1.94,.13,0xe8d9b7,g);
- collar.scale.set(1,.65,1);
-
- const buttons=mat(0xeedba9);
- for(let i=0;i<3;i++){
-  const b=new THREE.Mesh(
-   new THREE.SphereGeometry(.035,10,8),
-   buttons
-  );
-  b.position.set(0,1.6-i*.18,.125);
-  g.add(b);
- }
-
- group.add(g);
- return g;
-}
-
-function createTrousers(group,color){
-
- const g=new THREE.Group();
- const fabric=mat(color);
-
- const waist=new THREE.Mesh(
-  new THREE.BoxGeometry(.95,.35,.2),fabric
- );
- waist.position.y=1.9;
- g.add(waist);
-
- const left=new THREE.Mesh(
-  new THREE.BoxGeometry(.4,1.55,.22),fabric
- );
- left.position.set(-.25,1.05,0);
- g.add(left);
-
- const right=left.clone();
- right.position.x=.25;
- g.add(right);
-
- const seam=cube(.035,1.3,.025,0,1.05,.13,0x202d40,g);
- g.add(seam);
-
- group.add(g);
- return g;
-}
-
-function createBelt(group,color){
-
- const g=new THREE.Group();
-
- const strap=new THREE.Mesh(
-  new THREE.BoxGeometry(1.35,.2,.16),
-  mat(color)
- );
- strap.position.y=1.5;
- g.add(strap);
-
- const buckle=new THREE.Mesh(
-  new THREE.BoxGeometry(.22,.28,.08),
-  mat(0xe5bc55,.35,.7)
- );
- buckle.position.set(0,1.5,.12);
- g.add(buckle);
-
- const pin=new THREE.Mesh(
-  new THREE.BoxGeometry(.2,.045,.08),
-  mat(0xe5bc55,.35,.7)
- );
- pin.position.set(.1,1.5,.16);
- g.add(pin);
-
- group.add(g);
- return g;
-}
-
-function createDress(group,color){
-
- const g=new THREE.Group();
- const fabric=mat(color);
-
- const upper=new THREE.Mesh(
-  new THREE.BoxGeometry(.7,.65,.2),
-  fabric
- );
- upper.position.y=1.85;
- g.add(upper);
-
- const skirt=new THREE.Mesh(
-  new THREE.CylinderGeometry(.35,.9,1.25,32),
-  fabric
- );
- skirt.position.y=.9;
- g.add(skirt);
-
- const sleeve1=new THREE.Mesh(
-  new THREE.BoxGeometry(.3,.48,.2),
-  fabric
- );
- sleeve1.position.set(-.48,1.95,0);
- g.add(sleeve1);
-
- const sleeve2=sleeve1.clone();
- sleeve2.position.x=.48;
- g.add(sleeve2);
-
- group.add(g);
- return g;
-}
-
-function createShoes(group,color){
-
- const g=new THREE.Group();
-
- for(const x of [-.32,.32]){
-  const sole=new THREE.Mesh(
-   new THREE.BoxGeometry(.58,.13,.34),
-   mat(0x292b2d)
-  );
-  sole.position.set(x,.72,.02);
-  g.add(sole);
-
-  const upper=new THREE.Mesh(
-   new THREE.SphereGeometry(.32,24,18),
-   mat(color)
-  );
-  upper.scale.set(1,.65,1.25);
-  upper.position.set(x,.91,.02);
-  g.add(upper);
-
-  const tongue=new THREE.Mesh(
-   new THREE.BoxGeometry(.16,.22,.12),
-   mat(0xe1d9c7)
-  );
-  tongue.position.set(x,1.02,.16);
-  g.add(tongue);
- }
-
- group.add(g);
- return g;
-}
-
-function createSocks(group,color){
-
- const g=new THREE.Group();
-
- for(const x of [-.23,.23]){
-  const sock=new THREE.Mesh(
-   new THREE.CylinderGeometry(.16,.19,.85,24),
-   mat(color)
-  );
-  sock.position.set(x,1.1,0);
-  g.add(sock);
-
-  const foot=new THREE.Mesh(
-   new THREE.SphereGeometry(.2,20,16),
-   mat(color)
-  );
-  foot.scale.set(1,.5,1.35);
-  foot.position.set(x,.7,.12);
-  g.add(foot);
-
-  const rim=new THREE.Mesh(
-   new THREE.TorusGeometry(.16,.025,8,24),
-   mat(0xd2c6b3)
-  );
-  rim.position.set(x,1.51,0);
-  g.add(rim);
- }
-
- group.add(g);
- return g;
-}
-
-function createHandkerchief(group,color){
-
- const g=new THREE.Group();
-
- const cloth=new THREE.Mesh(
-  new THREE.BoxGeometry(.85,.08,.85),
-  mat(color)
- );
- cloth.position.y=1.4;
- g.add(cloth);
-
- const fold=new THREE.Mesh(
-  new THREE.BoxGeometry(.28,.1,.28),
-  mat(0xeee1c6)
- );
- fold.position.set(.2,1.48,.18);
- fold.rotation.y=.35;
- g.add(fold);
-
- group.add(g);
- return g;
-}
-
-function createHeadscarf(group,color){
-
- const g=new THREE.Group();
-
- const top=new THREE.Mesh(
-  new THREE.SphereGeometry(.5,28,22),
-  mat(color)
- );
- top.scale.set(1,.8,.65);
- top.position.y=1.8;
- g.add(top);
-
- const drape=new THREE.Mesh(
-  new THREE.ConeGeometry(.55,1.15,32),
-  mat(color)
- );
- drape.position.set(0,1.15,0);
- drape.rotation.x=Math.PI;
- g.add(drape);
-
- const front=new THREE.Mesh(
-  new THREE.BoxGeometry(.7,.18,.08),
-  mat(color)
- );
- front.position.set(0,1.65,.35);
- g.add(front);
-
- group.add(g);
- return g;
-}
-
-function createGlasses(group,color){
-
- const g=new THREE.Group();
-
- const lensMaterial=mat(color,.3,.4);
-
- for(const x of [-.28,.28]){
-  const ring=new THREE.Mesh(
-   new THREE.TorusGeometry(.24,.055,12,32),
-   lensMaterial
-  );
-  ring.position.set(x,1.5,.08);
-  g.add(ring);
- }
-
- const bridge=new THREE.Mesh(
-  new THREE.BoxGeometry(.17,.055,.07),
-  lensMaterial
- );
- bridge.position.set(0,1.5,.08);
- g.add(bridge);
-
- const arm1=new THREE.Mesh(
-  new THREE.BoxGeometry(.38,.055,.055),
-  lensMaterial
- );
- arm1.position.set(-.53,1.5,-.1);
- g.add(arm1);
-
- const arm2=arm1.clone();
- arm2.position.x=.53;
- g.add(arm2);
-
- group.add(g);
- return g;
-}
-
-function createWallet(group,color){
-
- const g=new THREE.Group();
-
- const body=new THREE.Mesh(
-  new THREE.BoxGeometry(.95,.65,.2),
-  mat(color)
- );
- body.position.y=1.4;
- g.add(body);
-
- const flap=new THREE.Mesh(
-  new THREE.BoxGeometry(.95,.24,.23),
-  mat(0x684125)
- );
- flap.position.set(0,1.68,.03);
- g.add(flap);
-
- const clasp=new THREE.Mesh(
-  new THREE.BoxGeometry(.2,.12,.06),
-  mat(0xe5bd61,.35,.65)
- );
- clasp.position.set(0,1.65,.16);
- g.add(clasp);
-
- group.add(g);
- return g;
-}
-
-function createNecktie(group,color){
-
- const g=new THREE.Group();
-
- const knot=new THREE.Mesh(
-  new THREE.BoxGeometry(.22,.25,.15),
-  mat(color)
- );
- knot.position.y=2;
- g.add(knot);
-
- const upper=new THREE.Mesh(
-  new THREE.BoxGeometry(.15,.5,.13),
-  mat(color)
- );
- upper.position.y=1.65;
- g.add(upper);
-
- const lower=new THREE.Mesh(
-  new THREE.ConeGeometry(.28,1.15,4),
-  mat(color)
- );
- lower.position.y=1.05;
- lower.rotation.y=Math.PI/4;
- g.add(lower);
-
- group.add(g);
- return g;
-}
-
-/* =====================================================
-   14. PEMILIH MODEL PAKAIAN
-===================================================== */
-
-function createGarment(group,item){
-
- switch(item.type){
-  case 'shirt':return createShirt(group,item.color);
-  case 'trousers':return createTrousers(group,item.color);
-  case 'belt':return createBelt(group,item.color);
-  case 'dress':return createDress(group,item.color);
-  case 'shoes':return createShoes(group,item.color);
-  case 'socks':return createSocks(group,item.color);
-  case 'handkerchief':return createHandkerchief(group,item.color);
-  case 'headscarf':return createHeadscarf(group,item.color);
-  case 'glasses':return createGlasses(group,item.color);
-  case 'wallet':return createWallet(group,item.color);
-  case 'necktie':return createNecktie(group,item.color);
- }
-}
-
-/* =====================================================
-   15. KAD PAPARAN PAKAIAN
-===================================================== */
-
-function createClothingDisplay(item,index,x,z){
-
- const group=new THREE.Group();
-
- const wood=mat(0x80532e);
- const cream=mat(0xf0e4cb);
-
- const base=new THREE.Mesh(
-  new THREE.BoxGeometry(2,.16,1),
-  wood
- );
- base.position.y=.08;
- group.add(base);
-
- const back=new THREE.Mesh(
-  new THREE.BoxGeometry(1.9,3,.12),
-  cream
- );
- back.position.set(0,1.55,-.38);
- group.add(back);
-
- const frameTop=new THREE.Mesh(
-  new THREE.BoxGeometry(2.1,.12,.16),
-  wood
- );
- frameTop.position.set(0,3.05,-.32);
- group.add(frameTop);
-
- const frameLeft=new THREE.Mesh(
-  new THREE.BoxGeometry(.1,3,.16),
-  wood
- );
- frameLeft.position.set(-1,1.55,-.32);
- group.add(frameLeft);
-
- const frameRight=frameLeft.clone();
- frameRight.position.x=1;
- group.add(frameRight);
-
- const garmentGroup=new THREE.Group();
- createGarment(garmentGroup,item);
- garmentGroup.position.set(0,.2,.05);
- group.add(garmentGroup);
-
- const labelCanvas=document.createElement('canvas');
- labelCanvas.width=512;
- labelCanvas.height=110;
-
- const ctx=labelCanvas.getContext('2d');
- ctx.fillStyle='#17364e';
- ctx.fillRect(0,0,512,110);
- ctx.fillStyle='#ffe5a5';
- ctx.font='bold 43px Arial';
- ctx.textAlign='center';
- ctx.textBaseline='middle';
- ctx.fillText(item.ms,256,55);
-
- const labelTexture=new THREE.CanvasTexture(labelCanvas);
- labelTexture.colorSpace=THREE.SRGBColorSpace;
-
- const label=new THREE.Mesh(
-  new THREE.PlaneGeometry(1.75,.38),
-  new THREE.MeshBasicMaterial({map:labelTexture,side:THREE.DoubleSide})
- );
- label.position.set(0,.38,.24);
- group.add(label);
-
- group.position.set(x,0,z);
- scene.add(group);
-
- const hit=new THREE.Mesh(
-  new THREE.BoxGeometry(2.1,3.3,1.1),
-  new THREE.MeshBasicMaterial({
-   transparent:true,
-   opacity:0,
-   depthWrite:false
-  })
- );
-
- hit.position.set(x,1.65,z);
- hit.userData.clothingId=item.id;
- scene.add(hit);
-
- clothingTargets.push(hit);
- clothingGroups.push(group);
-
- return group;
-}
-
-/* =====================================================
-   16. SUSUNAN 11 PAPARAN PAKAIAN
-===================================================== */
-
-const displayPositions=[
- [-8.5,5.8],
- [-6.8,5.8],
- [-5.1,5.8],
- [-3.4,5.8],
- [-1.7,5.8],
- [0,5.8],
- [1.7,5.8],
- [3.4,5.8],
- [5.1,5.8],
- [6.8,5.8],
- [8.5,5.8]
-];
-
-CLOTHES.forEach((item,index)=>{
- const [x,z]=displayPositions[index];
- createClothingDisplay(item,index,x,z);
-});
-
-/* =====================================================
-   17. RAK TAMBAHAN DI TEPI BILIK
-===================================================== */
-
-function createSideShelf(x,z){
-
- const group=new THREE.Group();
-
- cube(2.4,.15,.8,0,.15,0,0x80532e,group);
- cube(2.4,.15,.8,0,1.1,0,0x80532e,group);
- cube(2.4,.15,.8,0,2.05,0,0x80532e,group);
-
- for(const px of [-1.1,1.1]){
-  cube(.13,2.2,.15,px,1.05,0,0x80532e,group);
- }
-
- group.position.set(x,0,z);
- scene.add(group);
- return group;
-}
-
-createSideShelf(-8.2,-5.8);
-createSideShelf(8.2,-5.8);
-
-/* =====================================================
-   18. PASU DAN HIASAN
-===================================================== */
-
-function createPot(x,z){
-
- const group=new THREE.Group();
-
- const pot=cylinder(.35,.25,.65,x,0,z,0x9d6347);
- const soil=cylinder(.3,.3,.07,x,.34,z,0x493321);
-
- const stem=cylinder(.045,.06,.85,x,.78,z,0x39754a);
-
- const leaf1=ball(.22,x-.22,1.12,z,0x3e8b50);
- leaf1.scale.set(1.6,.45,.7);
-
- const leaf2=ball(.22,x+.22,1.3,z,0x4d9b5a);
- leaf2.scale.set(1.6,.45,.7);
-
- return group;
-}
-
-createPot(-8.9,-7.8);
-createPot(8.9,-7.8);
-createPot(-8.9,7.8);
-createPot(8.9,7.8);
-
-/* =====================================================
-   19. KAWALAN PILIHAN PAKAIAN
-===================================================== */
-
-const raycaster=new THREE.Raycaster();
-const pointer=new THREE.Vector2();
-
-function findClothingFromPointer(event){
-
- const rect=canvas.getBoundingClientRect();
-
- pointer.x=((event.clientX-rect.left)/rect.width)*2-1;
- pointer.y=-((event.clientY-rect.top)/rect.height)*2+1;
-
- raycaster.setFromCamera(pointer,camera);
-
- const hits=raycaster.intersectObjects(clothingTargets,false);
-
- if(!hits.length)return null;
-
- return hits[0].object.userData.clothingId;
-}
-
-/* =====================================================
-   20. SENTUHAN PAPARAN
-===================================================== */
-
-let pointerStart=null;
-
-canvas.addEventListener('pointerdown',e=>{
- pointerStart={x:e.clientX,y:e.clientY};
-});
-
-canvas.addEventListener('pointerup',e=>{
-
- if(!pointerStart)return;
-
- const dx=e.clientX-pointerStart.x;
- const dy=e.clientY-pointerStart.y;
-
- pointerStart=null;
-
- if(Math.hypot(dx,dy)>12)return;
-
- const id=findClothingFromPointer(e);
-
- if(id){
-  const item=CLOTHES.find(x=>x.id===id);
-  if(item)showClothingWord(item);
- }
-
-});
-
-/* =====================================================
-   21. PAPAR PERKATAAN
-===================================================== */
-
-function showClothingWord(item){
-
- state.selected=item.id;
-
- popupArabic.textContent=item.ar;
- popupMalay.textContent=item.ms;
- popupEnglish.textContent=item.en;
-
- popup.classList.add('show');
-
- speakArabic(item.ar);
-}
-
-/* =====================================================
-   22. AUDIO ARAB
-===================================================== */
-
-function speakArabic(word){
-
- if(!('speechSynthesis' in window)){
-  popupEnglish.textContent='Audio tidak disokong oleh pelayar ini.';
-  return;
- }
-
- speechSynthesis.cancel();
-
- const utterance=new SpeechSynthesisUtterance(word);
- utterance.lang='ar-SA';
- utterance.rate=.78;
- utterance.pitch=1;
-
- state.audio=true;
-
- utterance.onend=()=>{
-  state.audio=false;
-  popup.classList.remove('show');
- };
-
- utterance.onerror=()=>{
-  state.audio=false;
-  popup.classList.remove('show');
- };
-
- speechSynthesis.speak(utterance);
-}
-
-/* =====================================================
-   23. KEMAS KINI MARKAH
-===================================================== */
-
-function updateHUD(){
-
- document.getElementById('stars').textContent=state.stars;
- document.getElementById('gems').textContent=state.gems;
- document.getElementById('keys').textContent=state.keys;
-
- document.getElementById('rewardBtn').disabled=
-  state.keys<3;
-}
-
-/* =====================================================
-   24. ANIMASI
-===================================================== */
-
-const clock=new THREE.Clock();
-
-function animate(){
-
- requestAnimationFrame(animate);
-
- const delta=clock.getDelta();
-
- orbit.update();
-
- renderer.render(scene,camera);
-}
-
-animate();
-
-/* =====================================================
-   25. SAIZ SKRIN
-===================================================== */
-
-function resizeGame(){
-
- const width=window.innerWidth;
- const height=window.innerHeight;
-
- camera.aspect=width/height;
- camera.updateProjectionMatrix();
-
- renderer.setSize(width,height);
-
- renderer.setPixelRatio(
-  Math.min(devicePixelRatio||1,CONFIG.maxPixelRatio)
- );
-}
-
-window.addEventListener('resize',resizeGame);
-
-/* =====================================================
-   BAHAGIAN 1 TAMAT
-   JANGAN TAMBAH TAG PENUTUP SCRIPT LAGI.
-   BAHAGIAN 2 BERSAMBUNG DI BAWAH.
-===================================================== */ =====================================================
-   26. AUDIO DAN SEBUTAN
-===================================================== */
-
-Function stopAudio(){
- If(‘speechSynthesis’ in window){
-  speechSynthesis.cancel();
- }
- State.audio=false;
-}
-
-Function speakMalay(text){
- If(!(‘speechSynthesis’ in window))return;
-
- speechSynthesis.cancel();
-
- const speech=new SpeechSynthesisUtterance(text);
- speech.lang=’ms-MY’;
- speech.rate=.9;
- speechSynthesis.speak(speech);
-}
-
-/* =====================================================
-   27. MENU PEMBELAJARAN
-===================================================== */
-
-Function openPanel(){
- Panel.classList.add(‘open’);
-}
-
-Function closePanel(){
- Panel.classList.remove(‘open’);
- stopAudio();
-}
-
-Document.getElementById(‘closeBtn’).onclick=closePanel;
-
-Function setProgress(current,total){
- progressFill.style.width=
-  Math.min(100,(current/total)*100)+’%’;
-}
-
-Function showMenu(){
-
- State.activity=null;
-
- panelTitle.textContent=’📚 MENU PEMBELAJARAN’;
- panelFeedback.textContent=’’;
- progressFill.style.width=’0%’;
-
- document.getElementById(‘nextBtn’).style.display=’none’;
- document.getElementById(‘backBtn’).style.display=’none’;
-
- panelContent.innerHTML=`
- <p>Pilih aktiviti yang ingin dilakukan.</p>
-
- <div class=”optionGrid”>
-  <button class=”option” onclick=”startVocabulary()”>
-   📖<br>Bacaan Kosa Kata
-  </button>
-
-  <button class=”option” onclick=”startListening()”>
-   🔊<br>Latihan Mendengar
-  </button>
-
-  <button class=”option” onclick=”startSpeaking()”>
-   🎤<br>Latihan Sebutan
-  </button>
-
-  <button class=”option” onclick=”startWriting()”>
-   ✍️<br>Latihan Penulisan
-  </button>
-
-  <button class=”option” onclick=”startQuiz()”>
-   🧠<br>Kuiz Pakaian
-  </button>
-
-  <button class=”option” onclick=”startMatching()”>
-   🧩<br>Padanan Pakaian
-  </button>
- </div>`;
-
- openPanel();
-}
-
-Document.getElementById(‘learnBtn’).onclick=showMenu;
-Document.getElementById(‘activityBtn’).onclick=showMenu;
-Document.getElementById(‘backBtn’).onclick=showMenu;
-
-/* =====================================================
-   28. AKTIVITI BACAAN
-===================================================== */
-
-Function startVocabulary(){
-
- State.activity=’vocabulary’;
- State.question=0;
-
- Document.getElementById(‘nextBtn’).style.display=’’;
- Document.getElementById(‘backBtn’).style.display=’’;
-
- panelTitle.textContent=’📖 BACAAN KOSA KATA’;
-
- showVocabularyQuestion();
-}
-
-Function showVocabularyQuestion(){
-
- Const index=state.question;
- Const item=CLOTHES[index];
-
- setProgress(index,CLOTHES.length);
- panelFeedback.textContent=’’;
-
- panelContent.innerHTML=`
- <p>Perkataan ${index+1} daripada ${CLOTHES.length}</p>
-
- <div class=”arabic”>${item.ar}</div>
-
- <h2>${item.ms}</h2>
- <p>${item.en}</p>
-
- <div class=”panelactions”>
-  <button class=”action” onclick=”playCurrentWord()”>
-   🔊 Dengar Sebutan
-  </button>
+<div id="intro">
+ <div class="introcard">
+  <h2>BAHASA ARAB TAHUN 3</h2>
+  <div class="arabic">الْمَلَابِسُ</div>
+  <h2>TEMA 2 — AL-MALABIS</h2>
+  <p>Selamat datang ke bilik pembelajaran Bahasa Arab. Kenali 11 jenis pakaian, dengar sebutan dan lengkapkan aktiviti untuk mengumpul ganjaran.</p>
+  <button id="start">MULA PEMBELAJARAN</button>
  </div>
+</div>
+</div>
 
- <p style=”margin-top:15px;font-size:13px”>
-  Sebut perkataan ini beberapa kali.
- </p>`;
-}
+<script type="module">
+const loading=document.getElementById("loading");
+const loadingText=document.getElementById("loadingText");
 
-Function playCurrentWord(){
- Const item=CLOTHES[state.question];
- If(item)speakArabic(item.ar);
-}
+try{
+ const THREE=await import("https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js");
 
-/* =====================================================
-   29. AKTIVITI MENDENGAR
-===================================================== */
+ const CLOTHES=[
+ {id:1,ar:"قَمِيصٌ",ms:"Baju",en:"Shirt",type:"shirt",color:0xb94449},
+ {id:2,ar:"بَنْطَلُونٌ",ms:"Seluar panjang",en:"Trousers",type:"trousers",color:0x315b91},
+ {id:3,ar:"حِزَامٌ",ms:"Tali pinggang",en:"Belt",type:"belt",color:0x80502d},
+ {id:4,ar:"فُسْتَانٌ",ms:"Gaun",en:"Dress",type:"dress",color:0x9b4b81},
+ {id:5,ar:"حِذَاءٌ",ms:"Kasut",en:"Shoes",type:"shoes",color:0x303741},
+ {id:6,ar:"جَوْرَبٌ",ms:"Stoking",en:"Socks",type:"socks",color:0xe6e0d3},
+ {id:7,ar:"مِنْدِيلٌ",ms:"Sapu tangan",en:"Handkerchief",type:"cloth",color:0x4687a6},
+ {id:8,ar:"خِمَارٌ",ms:"Tudung",en:"Headscarf",type:"scarf",color:0x75509b},
+ {id:9,ar:"نَظَّارَةٌ",ms:"Cermin mata",en:"Glasses",type:"glasses",color:0x252a30},
+ {id:10,ar:"مِحْفَظَةٌ",ms:"Dompet",en:"Wallet",type:"wallet",color:0x87552e},
+ {id:11,ar:"رِبْطَةُ الْعُنُقِ",ms:"Tali leher",en:"Necktie",type:"tie",color:0xb83d43}
+ ];
 
-Function startListening(){
+ const state={stars:0,gems:0,keys:0,selected:null,activity:null,question:0,score:0};
+ const scene=new THREE.Scene();
+ scene.background=new THREE.Color(0x9bd3e7);
+ scene.fog=new THREE.Fog(0x9bd3e7,55,120);
 
- State.activity=’listening’;
- State.question=0;
- State.score=0;
+ const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,250);
+ camera.position.set(0,13,30);
 
- Document.getElementById(‘nextBtn’).style.display=’’;
- Document.getElementById(‘backBtn’).style.display=’’;
+ const canvas=document.getElementById("world");
+ const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:"high-performance"});
+ renderer.setSize(innerWidth,innerHeight);
+ renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));
+ renderer.shadowMap.enabled=true;
+ renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+ renderer.outputColorSpace=THREE.SRGBColorSpace;
+ renderer.toneMapping=THREE.ACESFilmicToneMapping;
+ renderer.toneMappingExposure=1.05;
 
- showListeningQuestion();
-}
+ scene.add(new THREE.HemisphereLight(0xffffff,0x68764d,2));
+ const sunlight=new THREE.DirectionalLight(0xfff1d7,2.1);
+ sunlight.position.set(-12,25,18);
+ sunlight.castShadow=true;
+ sunlight.shadow.mapSize.set(1024,1024);
+ scene.add(sunlight);
+ const fill=new THREE.DirectionalLight(0xd8efff,.65);
+ fill.position.set(15,12,-15);
+ scene.add(fill);
 
-Function showListeningQuestion(){
+ const material=(color,roughness=.8,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
+ function mesh(geo,mat,x,y,z,parent=scene){
+  const m=new THREE.Mesh(geo,mat);
+  m.position.set(x,y,z);
+  m.castShadow=true;m.receiveShadow=true;
+  parent.add(m);return m;
+ }
+ function box(w,h,d,x,y,z,color,parent=scene){
+  return mesh(new THREE.BoxGeometry(w,h,d),material(color),x,y,z,parent);
+ }
+ function sphere(r,x,y,z,color,parent=scene){
+  return mesh(new THREE.SphereGeometry(r,20,16),material(color),x,y,z,parent);
+ }
+ function cyl(rt,rb,h,x,y,z,color,parent=scene){
+  return mesh(new THREE.CylinderGeometry(rt,rb,h,24),material(color),x,y,z,parent);
+ }
 
- Const item=CLOTHES[state.question];
+ // Lantai dan kawasan bilik
+ const ground=mesh(new THREE.PlaneGeometry(100,100),material(0x83b16d),0,-.3,0);
+ ground.rotation.x=-Math.PI/2;
+ box(20,.35,19,0,.05,0,0xd8c49d);
 
- setProgress(state.question,CLOTHES.length);
- panelFeedback.textContent=’’;
+ // Dinding
+ box(.35,7,19,-10,3.5,0,0xe9dfca);
+ box(.35,7,19,10,3.5,0,0xe9dfca);
+ box(20,7,.35,0,3.5,-9.5,0xe9dfca);
 
- const choices=[item.ms];
+ // Bumbung
+ box(20,.4,19,0,7.1,0,0x85572f);
+ box(.5,7.5,.5,-9.5,3.7,9,0x79502c);
+ box(.5,7.5,.5,9.5,3.7,9,0x79502c);
+ box(20,.35,.5,0,7.2,9,0x79502c);
+ box(.4,.35,18.5,-9.5,7.1,0,0x79502c);
+ box(.4,.35,18.5,9.5,7.1,0,0x79502c);
 
- while(choices.length<4){
-  const random=CLOTHES[
-   Math.floor(Math.random()*CLOTHES.length)
-  ].ms;
+ // Papan tajuk di atas bumbung
+ function titleTexture(){
+  const c=document.createElement("canvas");c.width=1800;c.height=560;
+  const ctx=c.getContext("2d");
+  ctx.fillStyle="#17364e";ctx.fillRect(0,0,1800,560);
+  ctx.strokeStyle="#f2cb75";ctx.lineWidth=18;ctx.strokeRect(12,12,1776,536);
+  ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.fillStyle="#ffe6a4";ctx.font="bold 82px Arial";
+  ctx.fillText("اللُّغَةُ الْعَرَبِيَّةُ لِلصَّفِّ الثَّالِثِ",900,105);
+  ctx.fillStyle="#fff";ctx.font="bold 60px Arial";
+  ctx.fillText("BAHASA ARAB TAHUN 3",900,220);
+  ctx.fillStyle="#ffe6a4";ctx.font="bold 105px Arial";
+  ctx.fillText("الْمَلَابِسُ",900,340);
+  ctx.fillStyle="#fff";ctx.font="48px Arial";
+  ctx.fillText("TEMA 2 — AL-MALABIS",900,435);
+  ctx.font="30px Arial";ctx.fillText("Hakcipta IdmI@AbdunFaqeer",900,505);
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;
+ }
+ const board=mesh(new THREE.PlaneGeometry(15,4.65),new THREE.MeshBasicMaterial({map:titleTexture(),side:THREE.DoubleSide}),0,9.6,8.7);
+ 
+ // Kamera 360
+ class OrbitCamera{
+  constructor(){
+   this.target=new THREE.Vector3(0,3.7,0);
+   this.theta=0;this.phi=1.18;this.radius=29;
+   this.goalTheta=0;this.goalPhi=1.18;this.goalRadius=29;
+   this.points=new Map();this.lastX=0;this.lastY=0;this.lastPinch=0;
+   this.bind();
+  }
+  bind(){
+   canvas.addEventListener("pointerdown",e=>{
+    this.points.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(this.points.size===1){this.lastX=e.clientX;this.lastY=e.clientY;}
+    if(this.points.size===2)this.lastPinch=this.pinch();
+    try{canvas.setPointerCapture(e.pointerId)}catch(err){}
+   });
+   canvas.addEventListener("pointermove",e=>{
+    if(!this.points.has(e.pointerId))return;
+    this.points.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(this.points.size===1){
+     const dx=e.clientX-this.lastX,dy=e.clientY-this.lastY;
+     this.goalTheta-=dx*.006;this.goalPhi-=dy*.006;
+     this.goalPhi=Math.max(.05,Math.min(Math.PI-.05,this.goalPhi));
+     this.lastX=e.clientX;this.lastY=e.clientY;
+    }
+    if(this.points.size===2){
+     const d=this.pinch();
+     if(this.lastPinch)this.zoom((this.lastPinch-d)*.045);
+     this.lastPinch=d;
+    }
+   });
+   const release=e=>{this.points.delete(e.pointerId);this.lastPinch=0;};
+   canvas.addEventListener("pointerup",release);
+   canvas.addEventListener("pointercancel",release);
+   canvas.addEventListener("wheel",e=>{e.preventDefault();this.zoom(e.deltaY*.025)},{passive:false});
+  }
+  pinch(){const p=[...this.points.values()];return p.length<2?0:Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);}
+  zoom(v){this.goalRadius=Math.max(8,Math.min(55,this.goalRadius+v));}
+  reset(){this.goalTheta=0;this.goalPhi=1.18;this.goalRadius=29;}
+  top(){this.goalPhi=.12;this.goalRadius=25;}
+  update(){
+   const k=.13;
+   this.theta+=(this.goalTheta-this.theta)*k;
+   this.phi+=(this.goalPhi-this.phi)*k;
+   this.radius+=(this.goalRadius-this.radius)*k;
+   const s=Math.sin(this.phi);
+   camera.position.set(this.target.x+this.radius*s*Math.sin(this.theta),this.target.y+this.radius*Math.cos(this.phi),this.target.z+this.radius*s*Math.cos(this.theta));
+   camera.lookAt(this.target);
+  }
+ }
+ const orbit=new OrbitCamera();
+ document.getElementById("zoomIn").onclick=()=>orbit.zoom(-2);
+ document.getElementById("zoomOut").onclick=()=>orbit.zoom(2);
+ document.getElementById("topView").onclick=()=>orbit.top();
+ document.getElementById("resetView").onclick=()=>orbit.reset();
+ document.getElementById("homeBtn").onclick=()=>{orbit.reset();closePanel();};
 
-  If(!choices.includes(random)){
-   Choices.push(random);
+ // Hiasan tingkap
+ function windowFrame(x,y,z){
+  box(2.6,2.1,.18,x,y,z,0x79502c);
+  box(2.25,1.75,.2,x,y,z+.12,0x79c8e1);
+  box(.1,1.8,.08,x,y,z+.25,0x79502c);
+  box(2.3,.1,.08,x,y,z+.25,0x79502c);
+ }
+ windowFrame(-9.65,4.2,-2.7);windowFrame(9.65,4.2,-2.7);
+
+ // Lampu
+ function lamp(x,y,z){
+  cyl(.12,.12,.4,x,y,z,0x76502d);
+  sphere(.24,x,y-.28,z,0xffdf91);
+  const l=new THREE.PointLight(0xffd58a,.6,7);l.position.set(x,y-.3,z);scene.add(l);
+ }
+ lamp(-9.45,5.7,1);lamp(9.45,5.7,1);lamp(0,6.3,-9.2);
+
+ // Permaidani
+ box(6,.06,3,0,.26,-2,0x9e3d3d);
+ box(5.75,.065,2.75,0,.3,-2,0xd9b86d);
+ box(5.5,.07,2.5,0,.34,-2,0x8d3838);
+
+ // Pakaian 3D
+ const clothingTargets=[];
+ function garment(item,parent){
+  const f=material(item.color);
+  const add=(g,x,y,z,mat=f)=>mesh(g,mat,x,y,z,parent);
+  switch(item.type){
+   case "shirt":
+    add(new THREE.BoxGeometry(.85,1.05,.22),0,1.4,0);
+    add(new THREE.BoxGeometry(.43,.55,.22),-.59,1.55,0).rotation.z=.18;
+    add(new THREE.BoxGeometry(.43,.55,.22),.59,1.55,0).rotation.z=-.18;
+    add(new THREE.TorusGeometry(.17,.045,12,24),0,1.94,.13,material(0xe8d9b7)).scale.set(1,.65,1);
+    for(let i=0;i<3;i++)add(new THREE.SphereGeometry(.035,10,8),0,1.6-i*.18,.125,material(0xeedba9));
+    break;
+   case "trousers":
+    add(new THREE.BoxGeometry(.95,.35,.2),0,1.9,0);
+    add(new THREE.BoxGeometry(.4,1.55,.22),-.25,1.05,0);
+    add(new THREE.BoxGeometry(.4,1.55,.22),.25,1.05,0);
+    break;
+   case "belt":
+    add(new THREE.BoxGeometry(1.35,.2,.16),0,1.5,0);
+    add(new THREE.BoxGeometry(.22,.28,.08),0,1.5,.12,material(0xe5bc55,.35,.7));
+    break;
+   case "dress":
+    add(new THREE.BoxGeometry(.7,.65,.2),0,1.85,0);
+    add(new THREE.CylinderGeometry(.35,.9,1.25,32),0,.9,0);
+    add(new THREE.BoxGeometry(.3,.48,.2),-.48,1.95,0);
+    add(new THREE.BoxGeometry(.3,.48,.2),.48,1.95,0);
+    break;
+   case "shoes":
+    for(const x of [-.32,.32]){
+     add(new THREE.BoxGeometry(.58,.13,.34),x,.72,.02,material(0x292b2d));
+     const shoe=add(new THREE.SphereGeometry(.32,20,16),x,.91,.02);
+     shoe.scale.set(1,.65,1.25);
+    }break;
+   case "socks":
+    for(const x of [-.23,.23]){
+     add(new THREE.CylinderGeometry(.16,.19,.85,20),x,1.1,0);
+     const foot=add(new THREE.SphereGeometry(.2,18,14),x,.7,.12);foot.scale.set(1,.5,1.35);
+    }break;
+   case "cloth":
+    add(new THREE.BoxGeometry(.85,.08,.85),0,1.4,0);
+    add(new THREE.BoxGeometry(.28,.1,.28),.2,1.48,.18,material(0xeee1c6));
+    break;
+   case "scarf":
+    const top=add(new THREE.SphereGeometry(.5,24,18),0,1.8,0);top.scale.set(1,.8,.65);
+    add(new THREE.ConeGeometry(.55,1.15,28),0,1.15,0).rotation.x=Math.PI;
+    break;
+   case "glasses":
+    for(const x of [-.28,.28])add(new THREE.TorusGeometry(.24,.055,12,28),x,1.5,.08);
+    add(new THREE.BoxGeometry(.17,.055,.07),0,1.5,.08);
+    add(new THREE.BoxGeometry(.38,.055,.055),-.53,1.5,-.1);
+    add(new THREE.BoxGeometry(.38,.055,.055),.53,1.5,-.1);
+    break;
+   case "wallet":
+    add(new THREE.BoxGeometry(.95,.65,.2),0,1.4,0);
+    add(new THREE.BoxGeometry(.95,.24,.23),0,1.68,.03,material(0x684125));
+    add(new THREE.BoxGeometry(.2,.12,.06),0,1.65,.16,material(0xe5bd61,.35,.65));
+    break;
+   case "tie":
+    add(new THREE.BoxGeometry(.22,.25,.15),0,2,0);
+    add(new THREE.BoxGeometry(.15,.5,.13),0,1.65,0);
+    const t=add(new THREE.ConeGeometry(.28,1.15,4),0,1.05,0);t.rotation.y=Math.PI/4;
+    break;
   }
  }
 
- Choices.sort(()=>Math.random()-.5);
+ function createDisplay(item,x,z){
+  const group=new THREE.Group();
+  box(2,.16,1,0,.08,0,0x80532e,group);
+  box(1.9,3,.12,0,1.55,-.38,0xf0e4cb,group);
+  box(2.1,.12,.16,0,3.05,-.32,0x80532e,group);
+  box(.1,3,.16,-1,1.55,-.32,0x80532e,group);
+  box(.1,3,.16,1,1.55,-.32,0x80532e,group);
 
- panelContent.innerHTML=`
- <p>Dengar perkataan Bahasa Arab.</p>
+  const clothes=new THREE.Group();
+  garment(item,clothes);
+  clothes.position.set(0,.15,.05);
+  group.add(clothes);
 
- <button class=”action” onclick=”playListeningWord()”>
-  🔊 MAIN AUDIO
- </button>
+  const c=document.createElement("canvas");c.width=512;c.height=110;
+  const ctx=c.getContext("2d");ctx.fillStyle="#17364e";ctx.fillRect(0,0,512,110);
+  ctx.fillStyle="#ffe5a5";ctx.font="bold 43px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(item.ms,256,55);
+  const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
+  const label=mesh(new THREE.PlaneGeometry(1.75,.38),new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide}),0,.38,.24,group);
 
- <h3 style=”margin-top:18px”>
-  Pilih maksud yang betul.
- </h3>
+  group.position.set(x,0,z);scene.add(group);
 
- <div class=”optionGrid”>
-  ${choices.map(choice=>`
-   <button class=”option”
-    Onclick=”checkListening(‘${choice.replace(/’/g,”\\’”)}’)”>
-    ${choice}
-   </button>
-  `).join(‘’)}
- </div>`;
-}
-
-Function playListeningWord(){
- Const item=CLOTHES[state.question];
- If(item)speakArabic(item.ar);
-}
-
-Function checkListening(answer){
-
- Const item=CLOTHES[state.question];
-
- If(answer===item.ms){
-  State.score++;
-  State.stars++;
-  panelFeedback.textContent=’✅ Betul! Bagus!’;
- }else{
-  panelFeedback.textContent=’❌ Jawapan betul: ‘+item.ms;
+  const hit=mesh(new THREE.BoxGeometry(2.1,3.3,1.1),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}),x,1.65,z);
+  hit.userData.clothingId=item.id;
+  clothingTargets.push(hit);
  }
+ const positions=[
+  [-7.5,-6],[-4.5,-6],[-1.5,-6],[1.5,-6],[4.5,-6],[7.5,-6],
+  [-6,3],[-3,3],[0,3],[3,3],[6,3]
+ ];
+ CLOTHES.forEach((item,i)=>createDisplay(item,...positions[i]));
 
- updateHUD();
-
- panelContent.querySelectorAll(‘.option’).forEach(btn=>{
-  btn.disabled=true;
+ // Raycast pakaian
+ const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
+ let pointerStart=null;
+ canvas.addEventListener("pointerdown",e=>{pointerStart={x:e.clientX,y:e.clientY};});
+ canvas.addEventListener("pointerup",e=>{
+  if(!pointerStart)return;
+  const dx=e.clientX-pointerStart.x,dy=e.clientY-pointerStart.y;
+  pointerStart=null;
+  if(Math.hypot(dx,dy)>12)return;
+  const r=canvas.getBoundingClientRect();
+  pointer.x=((e.clientX-r.left)/r.width)*2-1;
+  pointer.y=-((e.clientY-r.top)/r.height)*2+1;
+  raycaster.setFromCamera(pointer,camera);
+  const hits=raycaster.intersectObjects(clothingTargets,false);
+  if(hits.length){
+   const id=hits[0].object.userData.clothingId;
+   const item=CLOTHES.find(v=>v.id===id);
+   if(item)showClothingWord(item);
+  }
  });
-}
 
-/* =====================================================
-   30. LATIHAN SEBUTAN
-===================================================== */
-
-Function startSpeaking(){
-
- State.activity=’speaking’;
- State.question=0;
-
- Document.getElementById(‘nextBtn’).style.display=’’;
- Document.getElementById(‘backBtn’).style.display=’’;
-
- showSpeakingQuestion();
-}
-
-Function showSpeakingQuestion(){
-
- Const item=CLOTHES[state.question];
-
- setProgress(state.question,CLOTHES.length);
- panelFeedback.textContent=’’;
-
- panelContent.innerHTML=`
- <p>Latihan sebutan Bahasa Arab.</p>
-
- <div class=”arabic”>${item.ar}</div>
-
- <h3>${item.ms}</h3>
-
- <button class=”action” onclick=”playSpeakingExample()”>
-  🔊 Dengar Contoh
- </button>
-
- <button class=”action blue” onclick=”startRecognition()”>
-  🎤 Cuba Sebut
- </button>
-
- <p id=”recognitionResult” style=”margin-top:12px”>
-  Tekan butang mikrofon untuk mencuba.
- </p>`;
-}
-
-Function playSpeakingExample(){
- Const item=CLOTHES[state.question];
- If(item)speakArabic(item.ar);
-}
-
-Function startRecognition(){
-
- Const SpeechRecognition=
-  Window.SpeechRecognition||
-  Window.webkitSpeechRecognition;
-
- If(!SpeechRecognition){
-  Document.getElementById(‘recognitionResult’).textContent=
-   ‘Pengecaman suara tidak disokong oleh pelayar ini.’;
-  Return;
+ // Audio
+ function stopAudio(){if("speechSynthesis" in window)speechSynthesis.cancel();}
+ function speak(word,lang="ar-SA"){
+  if(!("speechSynthesis" in window))return;
+  stopAudio();
+  const u=new SpeechSynthesisUtterance(word);u.lang=lang;u.rate=.8;
+  speechSynthesis.speak(u);
+ }
+ function showClothingWord(item){
+  state.selected=item.id;
+  document.getElementById("wordArabic").textContent=item.ar;
+  document.getElementById("wordMalay").textContent=item.ms;
+  document.getElementById("wordEnglish").textContent=item.en;
+  const popup=document.getElementById("wordPopup");
+  popup.classList.add("show");
+  speak(item.ar);
+  speechSynthesis.onend=()=>popup.classList.remove("show");
  }
 
- Const recognition=new SpeechRecognition();
+ // HUD
+ function updateHUD(){
+  document.getElementById("stars").textContent=state.stars;
+  document.getElementById("gems").textContent=state.gems;
+  document.getElementById("keys").textContent=state.keys;
+  document.getElementById("rewardBtn").disabled=state.keys<3;
+ }
+ const panel=document.getElementById("panel");
+ const panelTitle=document.getElementById("panelTitle");
+ const panelContent=document.getElementById("panelContent");
+ const panelFeedback=document.getElementById("panelFeedback");
+ const progressFill=document.getElementById("progressFill");
+ const nextBtn=document.getElementById("nextBtn");
+ const backBtn=document.getElementById("backBtn");
 
- Recognition.lang=’ar-SA’;
- Recognition.interimResults=false;
- Recognition.maxAlternatives=3;
+ function openPanel(){panel.classList.add("open");}
+ function closePanel(){panel.classList.remove("open");stopAudio();}
+ function setProgress(n,total){progressFill.style.width=Math.min(100,n/total*100)+"%";}
+ function showMenu(){
+  state.activity=null;
+  panelTitle.textContent="📚 MENU PEMBELAJARAN";
+  panelFeedback.textContent="";
+  progressFill.style.width="0%";
+  nextBtn.style.display="none";backBtn.style.display="none";
+  panelContent.innerHTML=`
+  <p>Pilih aktiviti yang ingin dilakukan.</p>
+  <div class="optionGrid">
+   <button class="option" onclick="startVocabulary()">📖<br>Bacaan Kosa Kata</button>
+   <button class="option" onclick="startListening()">🔊<br>Latihan Mendengar</button>
+   <button class="option" onclick="startSpeaking()">🎤<br>Latihan Sebutan</button>
+   <button class="option" onclick="startWriting()">✍️<br>Latihan Penulisan</button>
+   <button class="option" onclick="startQuiz()">🧠<br>Kuiz Pakaian</button>
+   <button class="option" onclick="startMatching()">🧩<br>Padanan Pakaian</button>
+  </div>`;
+  openPanel();
+ }
+ document.getElementById("learnBtn").onclick=showMenu;
+ document.getElementById("activityBtn").onclick=showMenu;
+ backBtn.onclick=showMenu;
+ document.getElementById("closeBtn").onclick=closePanel;
 
- Document.getElementById(‘recognitionResult’).textContent=
-  ‘Sedang mendengar…’;
+ // Bacaan kosa kata
+ function startVocabulary(){
+  state.activity="vocabulary";state.question=0;
+  nextBtn.style.display="";backBtn.style.display="";
+  panelTitle.textContent="📖 BACAAN KOSA KATA";
+  showVocabulary();
+ }
+ function showVocabulary(){
+  const item=CLOTHES[state.question];
+  setProgress(state.question,CLOTHES.length);panelFeedback.textContent="";
+  panelContent.innerHTML=`
+  <p>Perkataan ${state.question+1} daripada ${CLOTHES.length}</p>
+  <div class="arabic">${item.ar}</div><h2>${item.ms}</h2><p>${item.en}</p>
+  <button class="action" onclick="playCurrentWord()">🔊 Dengar Sebutan</button>
+  <p style="margin-top:14px">Sebut perkataan ini beberapa kali.</p>`;
+ }
+ function playCurrentWord(){const item=CLOTHES[state.question];if(item)speak(item.ar);}
 
- Recognition.onresult=e=>{
+ // Mendengar
+ function startListening(){
+  state.activity="listening";state.question=0;state.score=0;
+  nextBtn.style.display="";backBtn.style.display="";panelTitle.textContent="🔊 LATIHAN MENDENGAR";
+  showListening();
+ }
+ function showListening(){
+  const item=CLOTHES[state.question],choices=[item.ms];
+  while(choices.length<4){const v=CLOTHES[Math.floor(Math.random()*CLOTHES.length)].ms;if(!choices.includes(v))choices.push(v);}
+  choices.sort(()=>Math.random()-.5);
+  setProgress(state.question,CLOTHES.length);panelFeedback.textContent="";
+  panelContent.innerHTML=`
+  <p>Dengar perkataan Bahasa Arab.</p>
+  <button class="action" onclick="playListeningWord()">🔊 MAIN AUDIO</button>
+  <h3 style="margin-top:18px">Pilih maksud yang betul.</h3>
+  <div class="optionGrid">${choices.map(v=>`<button class="option" onclick="checkListening(this,'${v}')">${v}</button>`).join("")}</div>`;
+ }
+ function playListeningWord(){const item=CLOTHES[state.question];if(item)speak(item.ar);}
+ function checkListening(btn,answer){
+  const item=CLOTHES[state.question];
+  if(panelContent.querySelector(".option:disabled"))return;
+  if(answer===item.ms){state.score++;state.stars++;panelFeedback.textContent="✅ Betul! Bagus!";}
+  else panelFeedback.textContent="❌ Jawapan betul: "+item.ms;
+  panelContent.querySelectorAll(".option").forEach(b=>b.disabled=true);
+  updateHUD();
+ }
 
-  Const spoken=e.results[0][0].transcript;
+ // Sebutan
+ function startSpeaking(){
+  state.activity="speaking";state.question=0;
+  nextBtn.style.display="";backBtn.style.display="";
+  panelTitle.textContent="🎤 LATIHAN SEBUTAN";showSpeaking();
+ }
+ function showSpeaking(){
+  const item=CLOTHES[state.question];
+  setProgress(state.question,CLOTHES.length);panelFeedback.textContent="";
+  panelContent.innerHTML=`
+  <p>Latihan sebutan Bahasa Arab.</p>
+  <div class="arabic">${item.ar}</div><h3>${item.ms}</h3>
+  <button class="action" onclick="playSpeakingExample()">🔊 Dengar Contoh</button>
+  <button class="action blue" onclick="startRecognition()">🎤 Cuba Sebut</button>
+  <p id="recognitionResult" style="margin-top:12px">Tekan mikrofon untuk mencuba.</p>`;
+ }
+ function playSpeakingExample(){const item=CLOTHES[state.question];if(item)speak(item.ar);}
+ function startRecognition(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){document.getElementById("recognitionResult").textContent="Pengecaman suara tidak disokong oleh pelayar ini.";return;}
+  const rec=new SR();rec.lang="ar-SA";rec.interimResults=false;rec.maxAlternatives=3;
+  document.getElementById("recognitionResult").textContent="Sedang mendengar...";
+  rec.onresult=e=>{document.getElementById("recognitionResult").textContent="Sebutan dikesan: "+e.results[0][0].transcript;};
+  rec.onerror=()=>{document.getElementById("recognitionResult").textContent="Suara tidak dapat dikesan. Cuba lagi.";};
+  rec.start();
+ }
 
-  Document.getElementById(‘recognitionResult’).textContent=
-   ‘Sebutan dikesan: ‘+spoken;
+ // Penulisan
+ function startWriting(){
+  state.activity="writing";state.question=0;
+  nextBtn.style.display="";backBtn.style.display="";
+  panelTitle.textContent="✍️ LATIHAN PENULISAN";showWriting();
+ }
+ function normalizeArabic(s){return s.replace(/[\u064B-\u065F\u0670]/g,"").replace(/\s+/g,"").trim();}
+ function showWriting(){
+  const item=CLOTHES[state.question];
+  setProgress(state.question,CLOTHES.length);panelFeedback.textContent="";
+  panelContent.innerHTML=`
+  <p>Tulis perkataan Bahasa Arab yang betul.</p><h2>${item.ms}</h2>
+  <input id="writingAnswer" type="text" placeholder="اكتب هنا" autocomplete="off">
+  <button class="action" onclick="checkWritingAnswer()">SEMAK JAWAPAN</button>
+  <p style="font-size:12px;margin-top:10px">Gunakan papan kekunci Bahasa Arab.</p>`;
+ }
+ function checkWritingAnswer(){
+  const input=document.getElementById("writingAnswer");if(!input)return;
+  const item=CLOTHES[state.question];
+  if(normalizeArabic(input.value)===normalizeArabic(item.ar)){
+   panelFeedback.textContent="✅ Betul! Syabas!";state.score++;state.stars++;state.gems++;
+  }else panelFeedback.textContent="❌ Belum tepat. Cuba lagi.";
+  updateHUD();
+ }
 
+ // Bank kuiz
+ const QUIZ_BANK=[
+  {q:"Apakah Bahasa Arab bagi baju?",o:["قَمِيصٌ","حِذَاءٌ","جَوْرَبٌ"],a:"قَمِيصٌ"},
+  {q:"Apakah maksud بَنْطَلُونٌ?",o:["Kasut","Seluar panjang","Tudung"],a:"Seluar panjang"},
+  {q:"Pilih perkataan bagi kasut.",o:["جَوْرَبٌ","حِذَاءٌ","حِزَامٌ"],a:"حِذَاءٌ"},
+  {q:"Apakah maksud فُسْتَانٌ?",o:["Gaun","Dompet","Stoking"],a:"Gaun"},
+  {q:"Pilih perkataan Bahasa Arab bagi stoking.",o:["مِنْدِيلٌ","جَوْرَبٌ","قَمِيصٌ"],a:"جَوْرَبٌ"},
+  {q:"Apakah maksud خِمَارٌ?",o:["Tali leher","Tudung","Cermin mata"],a:"Tudung"},
+  {q:"Apakah Bahasa Arab bagi tali pinggang?",o:["حِزَامٌ","مِحْفَظَةٌ","حِذَاءٌ"],a:"حِزَامٌ"},
+  {q:"Apakah maksud نَظَّارَةٌ?",o:["Dompet","Cermin mata","Sapu tangan"],a:"Cermin mata"},
+  {q:"Pilih perkataan bagi dompet.",o:["مِحْفَظَةٌ","فُسْتَانٌ","جَوْرَبٌ"],a:"مِحْفَظَةٌ"},
+  {q:"Apakah Bahasa Arab bagi tali leher?",o:["خِمَارٌ","رِبْطَةُ الْعُنُقِ","بَنْطَلُونٌ"],a:"رِبْطَةُ الْعُنُقِ"},
+  {q:"Apakah maksud مِنْدِيلٌ?",o:["Sapu tangan","Baju","Kasut"],a:"Sapu tangan"}
+ ];
+
+ function startQuiz(){
+  state.activity="quiz";state.question=0;state.score=0;
+  nextBtn.style.display="";backBtn.style.display="";
+  panelTitle.textContent="🧠 KUIZ PAKAIAN";showQuiz();
+ }
+ function showQuiz(){
+  const q=QUIZ_BANK[state.question];
+  setProgress(state.question,QUIZ_BANK.length);panelFeedback.textContent="";
+  panelContent.innerHTML=`
+  <p>Soalan ${state.question+1} daripada ${QUIZ_BANK.length}</p>
+  <h3 style="margin:15px 0">${q.q}</h3>
+  <div class="optionGrid">${q.o.map(v=>`<button class="option" onclick="answerQuiz(this,'${v}')">${v}</button>`).join("")}</div>`;
+ }
+ function answerQuiz(btn,answer){
+  if(panelContent.querySelector(".option:disabled"))return;
+  const q=QUIZ_BANK[state.question];
+  panelContent.querySelectorAll(".option").forEach(b=>b.disabled=true);
+  if(answer===q.a){state.score++;state.stars++;state.gems++;panelFeedback.textContent="🌟 Jawapan betul!";}
+  else panelFeedback.textContent="Jawapan betul ialah: "+q.a;
+  updateHUD();
+ }
+
+ // Padanan
+ function startMatching(){
+  state.activity="matching";state.question=0;state.score=0;
+  nextBtn.style.display="none";backBtn.style.display="";
+  panelTitle.textContent="🧩 PADANAN PAKAIAN";showMatching();
+ }
+ function showMatching(){
+  const item=CLOTHES[state.question],choices=[item.ms];
+  while(choices.length<4){const v=CLOTHES[Math.floor(Math.random()*CLOTHES.length)].ms;if(!choices.includes(v))choices.push(v);}
+  choices.sort(()=>Math.random()-.5);
+  setProgress(state.question,CLOTHES.length);panelFeedback.textContent="";
+  panelContent.innerHTML=`
+  <p>Padankan perkataan Arab dengan maksudnya.</p>
+  <div class="arabic">${item.ar}</div>
+  <div class="optionGrid">${choices.map(v=>`<button class="option" onclick="answerMatching(this,'${v}')">${v}</button>`).join("")}</div>`;
+ }
+ function answerMatching(btn,answer){
+  if(panelContent.querySelector(".option:disabled"))return;
+  const item=CLOTHES[state.question];
+  panelContent.querySelectorAll(".option").forEach(b=>b.disabled=true);
+  if(answer===item.ms){state.score++;state.stars++;state.gems++;panelFeedback.textContent="✅ Padanan betul!";}
+  else panelFeedback.textContent="❌ Jawapan: "+item.ms;
+  updateHUD();nextBtn.style.display="";
+ }
+
+ // Tamat aktiviti dan ganjaran
+ function finishActivity(message){
+  stopAudio();progressFill.style.width="100%";
+  state.stars+=2;state.gems++;state.keys++;
+  updateHUD();panelTitle.textContent="🏆 TAHNIAH!";
+  panelContent.innerHTML=`
+  <div class="arabic">أَحْسَنْتَ!</div><h2>Tahniah!</h2>
+  <p style="margin:12px 0">${message}</p>
+  <p>⭐ Bintang tambahan: 2</p><p>💎 Permata tambahan: 1</p><p>🗝️ Kunci tambahan: 1</p>
+  <p style="margin-top:15px">Teruskan usaha mempelajari Bahasa Arab.</p>`;
+  panelFeedback.textContent="Aktiviti berjaya diselesaikan!";
+  nextBtn.style.display="none";backBtn.style.display="";
+ }
+ nextBtn.onclick=()=>{
+  const a=state.activity;
+  if(a==="vocabulary"){if(++state.question>=CLOTHES.length)finishActivity("Bacaan kosa kata selesai!");else showVocabulary();}
+  else if(a==="listening"){if(++state.question>=CLOTHES.length)finishActivity("Latihan mendengar selesai!");else showListening();}
+  else if(a==="speaking"){if(++state.question>=CLOTHES.length)finishActivity("Latihan sebutan selesai!");else showSpeaking();}
+  else if(a==="writing"){if(++state.question>=CLOTHES.length)finishActivity("Latihan penulisan selesai!");else showWriting();}
+  else if(a==="quiz"){if(++state.question>=QUIZ_BANK.length)finishActivity("Kuiz selesai! Markah "+state.score+" daripada "+QUIZ_BANK.length+".");else showQuiz();}
+  else if(a==="matching"){if(++state.question>=CLOTHES.length)finishActivity("Permainan padanan selesai!");else showMatching();}
  };
 
- Recognition.onerror=()=>{
-  Document.getElementById(‘recognitionResult’).textContent=
-   ‘Suara tidak dapat dikesan. Cuba lagi.’;
+ document.getElementById("rewardBtn").onclick=()=>{
+  if(state.keys<3)return;
+  state.keys-=3;state.stars+=5;state.gems+=5;updateHUD();
+  panelTitle.textContent="🎁 PETI GANJARAN";
+  panelContent.innerHTML=`<div class="arabic">مُبَارَكٌ!</div><h2>Ganjaran dibuka!</h2><p>⭐ 5 Bintang</p><p>💎 5 Permata</p><p style="margin-top:15px">Teruskan menyelesaikan aktiviti untuk mendapat ganjaran.</p>`;
+  panelFeedback.textContent="Peti harta berjaya dibuka!";
+  nextBtn.style.display="none";backBtn.style.display="";
+  openPanel();
  };
 
- Recognition.start();
-}
-
-/* =====================================================
-   31. LATIHAN PENULISAN
-===================================================== */
-
-Function startWriting(){
-
- State.activity=’writing’;
- State.question=0;
-
- Document.getElementById(‘nextBtn’).style.display=’’;
- Document.getElementById(‘backBtn’).style.display=’’;
-
- showWritingQuestion();
-}
-
-Function normalizeArabic(text){
-
- Return text
-  .replace(/[\u064B-\u065F\u0670]/g,’’)
-  .replace(/\s+/g,’’)
-  .trim();
-}
-
-Function showWritingQuestion(){
-
- Const item=CLOTHES[state.question];
-
- setProgress(state.question,CLOTHES.length);
- panelFeedback.textContent=’’;
-
- panelContent.innerHTML=`
- <p>Tulis perkataan Bahasa Arab yang betul.</p>
-
- <h2>${item.ms}</h2>
-
- <input
-  Id=”writingAnswer”
-  Type=”text”
-  Placeholder=”اكتب هنا"
-  Autocomplete=”off”
- >
-
- <button class=”action” onclick=”checkWritingAnswer()”>
-  SEMAK JAWAPAN
- </button>
-
- <p style=”font-size:12px;margin-top:10px”>
-  Gunakan papan kekunci Bahasa Arab.
- </p>`;
-}
-
-Function checkWritingAnswer(){
-
- Const input=document.getElementById(‘writingAnswer’);
-
- If(!input)return;
-
- Const item=CLOTHES[state.question];
-
- Const answer=normalizeArabic(input.value);
- Const correct=normalizeArabic(item.ar);
-
- If(answer===correct){
-
-  panelFeedback.textContent=’✅ Betul! Syabas!’;
-  state.score++;
-  state.stars++;
-  state.gems++;
-
- }else{
-
-  panelFeedback.textContent=’❌ Belum tepat. Cuba lagi.’;
-
- }
-
- updateHUD();
-}
-
-/* =====================================================
-   32. BANK SOALAN KUIZ
-===================================================== */
-
-Const QUIZ_BANK=[
- {
-  Question:’Apakah Bahasa Arab bagi baju?’,
-  Options:[‘قَمِيصٌ','حِذَاءٌ','جَوْرَبٌ'],
-  Answer:’قَمِيصٌ'
- },
- {
-  Question:’Apakah maksud بَنْطَلُونٌ?',
-  Options:[‘Kasut’,’Seluar panjang’,’Tudung’],
-  Answer:’Seluar panjang’
- },
- {
-  Question:’Pilih perkataan bagi kasut.’,
-  Options:[‘جَوْرَبٌ','حِذَاءٌ','حِزَامٌ'],
-  Answer:’حِذَاءٌ'
- },
- {
-  Question:’Apakah maksud فُسْتَانٌ?',
-  Options:[‘Gaun’,’Dompet’,’Stoking’],
-  Answer:’Gaun’
- },
- {
-  Question:’Pilih perkataan Bahasa Arab bagi stoking.’,
-  Options:[‘مِنْدِيلٌ','جَوْرَبٌ','قَمِيصٌ'],
-  Answer:’جَوْرَبٌ'
- },
- {
-  Question:’Apakah maksud خِمَارٌ?',
-  Options:[‘Tali leher’,’Tudung’,’Cermin mata’],
-  Answer:’Tudung’
- },
- {
-  Question:’Apakah Bahasa Arab bagi tali pinggang?’,
-  Options:[‘حِزَامٌ','مِحْفَظَةٌ','حِذَاءٌ'],
-  Answer:’حِزَامٌ'
- },
- {
-  Question:’Apakah maksud نَظَّارَةٌ?',
-  Options:[‘Dompet’,’Cermin mata’,’Sapu tangan’],
-  Answer:’Cermin mata’
- },
- {
-  Question:’Pilih perkataan bagi dompet.’,
-  Options:[‘مِحْفَظَةٌ','فُسْتَانٌ','جَوْرَبٌ'],
-  Answer:’مِحْفَظَةٌ'
- },
- {
-  Question:’Apakah Bahasa Arab bagi tali leher?’,
-  Options:[‘خِمَارٌ','رِبْطَةُ الْعُنُقِ','بَنْطَلُونٌ'],
-  Answer:’رِبْطَةُ الْعُنُقِ'
- },
- {
-  Question:’Apakah maksud مِنْدِيلٌ?',
-  Options:[‘Sapu tangan’,’Baju’,’Kasut’],
-  Answer:’Sapu tangan’
- }
-];
-
-/* =====================================================
-   33. AKTIVITI KUIZ
-===================================================== */
-
-Function startQuiz(){
-
- State.activity=’quiz’;
- State.question=0;
- State.score=0;
-
- Document.getElementById(‘nextBtn’).style.display=’’;
- Document.getElementById(‘backBtn’).style.display=’’;
-
- showQuizQuestion();
-}
-
-Function showQuizQuestion(){
-
- Const q=QUIZ_BANK[state.question];
-
- setProgress(state.question,QUIZ_BANK.length);
- panelFeedback.textContent=’’;
-
- panelContent.innerHTML=`
- <p>Soalan ${state.question+1} daripada ${QUIZ_BANK.length}</p>
-
- <h3 style=”margin:15px 0”>${q.question}</h3>
-
- <div class=”optionGrid”>
-  ${q.options.map(option=>`
-   <button class=”option”
-    Onclick=”answerQuiz(‘${option.replace(/’/g,”\\’”)}’)”>
-    ${option}
-   </button>
-  `).join(‘’)}
- </div>`;
-}
-
-Function answerQuiz(answer){
-
- Const q=QUIZ_BANK[state.question];
-
- panelContent.querySelectorAll(‘.option’).forEach(btn=>{
-  btn.disabled=true;
+ // Fungsi global untuk butang aktiviti
+ Object.assign(window,{
+  startVocabulary,startListening,startSpeaking,startWriting,startQuiz,startMatching,
+  playCurrentWord,playListeningWord,playSpeakingExample,startRecognition,
+  checkWritingAnswer,checkListening,answerQuiz,answerMatching
  });
 
- If(answer===q.answer){
-
-  State.score++;
-  State.stars++;
-  State.gems++;
-
-  panelFeedback.textContent=’🌟 Jawapan betul!’;
-
- }else{
-
-  panelFeedback.textContent=
-   ‘Jawapan yang betul ialah: ‘+q.answer;
-
- }
-
- updateHUD();
-}
-
-/* =====================================================
-   34. PERMAINAN PADANAN
-===================================================== */
-
-Function startMatching(){
-
- State.activity=’matching’;
- State.question=0;
- State.score=0;
-
- Document.getElementById(‘nextBtn’).style.display=’none’;
- Document.getElementById(‘backBtn’).style.display=’’;
-
- showMatchingQuestion();
-}
-
-Function showMatchingQuestion(){
-
- Const item=CLOTHES[state.question];
-
- setProgress(state.question,CLOTHES.length);
- panelFeedback.textContent=’’;
-
- const choices=[item.ms];
-
- while(choices.length<4){
-
-  const other=CLOTHES[
-   Math.floor(Math.random()*CLOTHES.length)
-  ].ms;
-
-  If(!choices.includes(other))choices.push(other);
-
- }
-
- Choices.sort(()=>Math.random()-.5);
-
- panelContent.innerHTML=`
- <p>Padankan perkataan Arab dengan maksudnya.</p>
-
- <div class=”arabic”>${item.ar}</div>
-
- <div class=”optionGrid”>
-  ${choices.map(choice=>`
-   <button class=”option”
-    Onclick=”answerMatching(‘${choice.replace(/’/g,”\\’”)}’)”>
-    ${choice}
-   </button>
-  `).join(‘’)}
- </div>`;
-}
-
-Function answerMatching(answer){
-
- Const item=CLOTHES[state.question];
-
- panelContent.querySelectorAll(‘.option’).forEach(btn=>{
-  btn.disabled=true;
+ document.getElementById("start").onclick=()=>{
+  document.getElementById("intro").style.display="none";
+  speak("Selamat datang ke pembelajaran Bahasa Arab Tahun Tiga. Tema dua, Al Malabis.","ms-MY");
+ };
+ window.addEventListener("keydown",e=>{
+  if(e.key==="Escape")closePanel();
+  if(e.key==="+")orbit.zoom(-1);
+  if(e.key==="-")orbit.zoom(1);
  });
-
- If(answer===item.ms){
-
-  State.score++;
-  State.stars++;
-  State.gems++;
-
-  panelFeedback.textContent=’✅ Padanan betul!’;
-
- }else{
-
-  panelFeedback.textContent=’❌ Jawapan: ‘+item.ms;
-
- }
+ window.addEventListener("resize",()=>{
+  camera.aspect=innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight);
+  renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));
+ });
+ window.addEventListener("beforeunload",stopAudio);
 
  updateHUD();
+ loading.style.display="none";
 
- document.getElementById(‘nextBtn’).style.display=’’;
+ function animate(){
+  requestAnimationFrame(animate);
+  orbit.update();
+  renderer.render(scene,camera);
+ }
+ animate();
+
+}catch(error){
+ console.error(error);
+ document.getElementById("loader").style.display="none";
+ loadingText.innerHTML=
+  "Gagal memuatkan Three.js.<br><br>"+
+  "Semak sambungan internet dan pastikan pelayar membenarkan akses CDN.<br><br>"+
+  "<small style='color:#fff'>"+String(error.message||error)+"</small>";
 }
-
-/* =====================================================
-   35. BUTANG SETERUSNYA
-===================================================== */
-
-Document.getElementById(‘nextBtn’).onclick=()=>{
-
- Const activity=state.activity;
-
- If(activity===’vocabulary’){
-
-  State.question++;
-
-  If(state.question>=CLOTHES.length){
-   finishActivity(‘Bacaan kosa kata selesai!’);
-  }else{
-   showVocabularyQuestion();
-  }
-
- }
-
- Else if(activity===’listening’){
-
-  State.question++;
-
-  If(state.question>=CLOTHES.length){
-   finishActivity(‘Latihan mendengar selesai!’);
-  }else{
-   showListeningQuestion();
-  }
-
- }
-
- Else if(activity===’speaking’){
-
-  State.question++;
-
-  If(state.question>=CLOTHES.length){
-   finishActivity(‘Latihan sebutan selesai!’);
-  }else{
-   showSpeakingQuestion();
-  }
-
- }
-
- Else if(activity===’writing’){
-
-  State.question++;
-
-  If(state.question>=CLOTHES.length){
-   finishActivity(‘Latihan penulisan selesai!’);
-  }else{
-   showWritingQuestion();
-  }
-
- }
-
- Else if(activity===’quiz’){
-
-  State.question++;
-
-  If(state.question>=QUIZ_BANK.length){
-
-   finishActivity(
-    ‘Kuiz selesai! Markah ‘+state.score+
-    ‘ daripada ‘+QUIZ_BANK.length+’.’
-   );
-
-  }else{
-
-   showQuizQuestion();
-
-  }
-
- }
-
- Else if(activity===’matching’){
-
-  State.question++;
-
-  If(state.question>=CLOTHES.length){
-
-   finishActivity(‘Permainan padanan selesai!’);
-
-  }else{
-
-   showMatchingQuestion();
-
-  }
-
- }
-
-};
-
-/* =====================================================
-   36. TAMAT AKTIVITI
-===================================================== */
-
-Function finishActivity(message){
-
- stopAudio();
-
- progressFill.style.width=’100%’;
-
- state.stars+=2;
- state.gems+=1;
- state.keys+=1;
-
- updateHUD();
-
- panelTitle.textContent=’🏆 TAHNIAH!’;
-
- panelContent.innerHTML=`
- <div class=”arabic”>أَحْسَنْتَ!</div>
-
- <h2>Tahniah!</h2>
-
- <p style=”margin:12px 0”>${message}</p>
-
- <p>⭐ Bintang tambahan: 2</p>
- <p>💎 Permata tambahan: 1</p>
- <p>🗝️ Kunci tambahan: 1</p>
-
- <p style=”margin-top:15px”>
- Teruskan usaha mempelajari Bahasa Arab.
- </p>`;
-
- panelFeedback.textContent=’Aktiviti berjaya diselesaikan!’;
-
- document.getElementById(‘nextBtn’).style.display=’none’;
- document.getElementById(‘backBtn’).style.display=’’;
-}
-
-/* =====================================================
-   37. GANJARAN PETI HARTA
-===================================================== */
-
-Document.getElementById(‘rewardBtn’).onclick=()=>{
-
- If(state.keys<3)return;
-
- State.keys-=3;
- State.stars+=5;
- State.gems+=5;
-
- updateHUD();
-
- panelTitle.textContent=’🎁 PETI GANJARAN’;
-
- panelContent.innerHTML=`
- <div class=”arabic”>مُبَارَكٌ!</div>
-
- <h2>Ganjaran dibuka!</h2>
-
- <p>⭐ 5 Bintang</p>
- <p>💎 5 Permata</p>
-
- <p style=”margin-top:15px”>
- Teruskan menyelesaikan aktiviti untuk mendapat ganjaran.
- </p>`;
-
- panelFeedback.textContent=’Peti harta berjaya dibuka!’;
-
- document.getElementById(‘nextBtn’).style.display=’none’;
- document.getElementById(‘backBtn’).style.display=’’;
-
- openPanel();
-};
-
-Function updateHUD(){
-
- Document.getElementById(‘stars’).textContent=state.stars;
- Document.getElementById(‘gems’).textContent=state.gems;
- Document.getElementById(‘keys’).textContent=state.keys;
-
- Document.getElementById(‘rewardBtn’).disabled=
-  State.keys<3;
-}
-
-/* =====================================================
-   38. FUNGSI GLOBAL UNTUK BUTANG HTML
-===================================================== */
-
-Window.startVocabulary=startVocabulary;
-Window.startListening=startListening;
-Window.startSpeaking=startSpeaking;
-Window.startWriting=startWriting;
-Window.startQuiz=startQuiz;
-Window.startMatching=startMatching;
-
-Window.playCurrentWord=playCurrentWord;
-Window.playListeningWord=playListeningWord;
-Window.playSpeakingExample=playSpeakingExample;
-
-Window.startRecognition=startRecognition;
-Window.checkWritingAnswer=checkWritingAnswer;
-Window.checkListening=checkListening;
-Window.answerQuiz=answerQuiz;
-Window.answerMatching=answerMatching;
-
-/* =====================================================
-   39. BUTANG MULA PERMAINAN
-===================================================== */
-
-Document.getElementById(‘start’).onclick=()=>{
-
- State.started=true;
-
- Document.getElementById(‘intro’).style.display=’none’;
-
- Loading.style.display=’none’;
-
- speakMalay(
-  ‘Selamat datang ke pembelajaran Bahasa Arab Tahun Tiga. Tema dua, Al Malabis.’
- );
-
-};
-
-/* =====================================================
-   40. PENUTUP DAN KESELAMATAN
-===================================================== */
-
-Window.addEventListener(‘keydown’,event=>{
-
- If(event.key===’Escape’){
-  closePanel();
- }
-
- If(event.key===’+’){
-  Orbit.zoom(-1);
- }
-
- If(event.key===’-‘){
-  Orbit.zoom(1);
- }
-
-});
-
-Window.addEventListener(‘beforeunload’,()=>{
- stopAudio();
-});
-
-Document.getElementById(‘homeBtn’).onclick=()=>{
- Orbit.reset();
- Popup.classList.remove(‘show’);
- closePanel();
-};
-
-Document.getElementById(‘closeBtn’).onclick=()=>{
- closePanel();
-};
-
-updateHUD();
-
-/* SEMUA KOMPONEN TELAH DISEDIAKAN */
-
-Loading.style.display=’none’;
-
 </script>
 </body>
 </html>
-
-
