@@ -77,8 +77,23 @@ button:active{transform:translateY(2px);box-shadow:0 1px 0 #a67d36}
  </div>
 </div>
 
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+  }
+}
+</script>
 <script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+window.addEventListener('error', e => {
+ const loading=document.getElementById('loading');
+ if(loading){loading.style.display='flex';loading.textContent='Ralat: '+(e.message||'Gagal memuatkan permainan. Semak sambungan internet dan muat semula.');}
+});
+window.addEventListener('unhandledrejection', e => {
+ const loading=document.getElementById('loading');
+ if(loading){loading.style.display='flex';loading.textContent='Ralat modul 3D: '+(e.reason?.message||'Gagal memuatkan Three.js.');}
+});
+import * as THREE from 'three';
 import {OrbitControls} from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js';
 
 /* WORLD */
