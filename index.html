@@ -15,6 +15,8 @@ body{background:#9bd5e9;color:white}
 #toolbar{position:fixed;z-index:6;bottom:8px;left:0;width:100%;display:flex;gap:7px;justify-content:center;flex-wrap:wrap;padding:0 7px}
 #zoomControls{position:fixed;z-index:8;right:12px;top:14px;display:flex;flex-direction:column;gap:8px}
 #zoomControls button{width:46px;height:46px;padding:0;font-size:27px;border-radius:13px;background:#17354e;color:#ffe39a;border:1px solid #f0ca70;box-shadow:0 3px 0 #081725}
+#zoomControls button:active{transform:scale(.94)}
+@media(max-width:600px){#zoomControls{top:12px;right:10px}#zoomControls button{width:42px;height:42px}}
 button{border:0;border-radius:10px;padding:10px 13px;background:#f0ca70;color:#34250d;font-weight:bold;font-size:13px;cursor:pointer;box-shadow:0 3px 0 #a67d36}
 button:active{transform:translateY(2px);box-shadow:0 1px 0 #a67d36}
 #panel{display:none;position:fixed;z-index:20;inset:0;overflow:auto;background:#081725f2;padding:12px}
@@ -63,6 +65,7 @@ window.addEventListener('unhandledrejection',function(){
 <div id="zoomControls" aria-label="Kawalan zum">
  <button id="zoomIn" title="Zum masuk">＋</button>
  <button id="zoomOut" title="Zum keluar">－</button>
+ <button id="resetView" title="Tetapkan semula pandangan">⟳</button>
 </div>
 <div id="toolbar">
  <button id="home">🏠 Paparan Bilik</button>
@@ -124,7 +127,7 @@ class SmoothOrbit {
    if(this.pointers.size===1){
     const dx=e.clientX-this.lastX,dy=e.clientY-this.lastY;
     this.goalTheta-=dx*.006;
-    this.goalPhi=Math.max(.035,Math.min(Math.PI-.035,this.goalPhi+dy*.006));
+    this.goalPhi=Math.max(.035,Math.min(Math.PI-.035,this.goalPhi-dy*.006));
     this.lastX=e.clientX;this.lastY=e.clientY;
    }else if(this.pointers.size>=2){
     const d=this.pinchDistance();
@@ -343,6 +346,20 @@ for(let i=0;i<4;i++){
  const folded=box(.7,.18,.55,6.2+i*1.0,2.22,-6.65,[0x4b86c6,0xc66c91,0xe0a44c,0x6b9b70][i]);
 }
 
+/* Label paparan supaya bilik terasa seperti galeri pembelajaran */
+function makeLabel(text,x,y,z){
+ const c=document.createElement('canvas');c.width=512;c.height=128;
+ const ctx=c.getContext('2d');
+ ctx.fillStyle='#17354e';ctx.fillRect(0,0,512,128);
+ ctx.strokeStyle='#f0ca70';ctx.lineWidth=8;ctx.strokeRect(5,5,502,118);
+ ctx.fillStyle='#fff0c2';ctx.font='bold 42px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,256,64);
+ const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(3.2,.8),new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide}));
+ m.position.set(x,y,z);scene.add(m);
+}
+makeLabel('الْمَلَابِسُ',-6.8,6.1,2.6);
+makeLabel('أَدَوَاتُ الزِّينَةِ',6.8,6.1,2.6);
+
 /* Decorative floor mat and shelves */
 box(8,.08,3,0,.28,6.2,0x9d7850);
 for(let i=0;i<4;i++){
@@ -493,6 +510,10 @@ document.getElementById('close').addEventListener('click',()=>panel.style.displa
 document.getElementById('activities').addEventListener('click',openMenu);
 document.getElementById('zoomIn').addEventListener('click',()=>controls.zoomBy(-4));
 document.getElementById('zoomOut').addEventListener('click',()=>controls.zoomBy(4));
+document.getElementById('resetView').addEventListener('click',()=>{
+ controls.target.set(0,4.2,0);
+ controls.goalTheta=0;controls.goalPhi=1.15;controls.goalRadius=31;
+});
 document.getElementById('home').addEventListener('click',()=>{
  panel.style.display='none';controls.target.set(0,3,0);controls.goalTheta=0;controls.goalPhi=1.15;controls.goalRadius=31;controls.theta=0;controls.phi=1.15;controls.radius=31;
 });
