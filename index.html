@@ -18,18 +18,20 @@ body{margin:0;overflow:hidden;background:#101827;font-family:Arial,sans-serif;co
 button{border:0;border-radius:10px;padding:10px 13px;background:#f5c84c;color:#35230a;font-weight:bold;cursor:pointer}
 button:active{transform:scale(.96)}
 #controls{position:fixed;bottom:12px;left:8px;right:8px;z-index:6;display:flex;justify-content:center;flex-wrap:wrap;gap:7px}
-#menu,#activity,#reward{position:fixed;z-index:10;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,480px);max-height:85vh;overflow:auto;background:#102b42f2;border:2px solid #f6d365;border-radius:18px;padding:18px;text-align:center;box-shadow:0 8px 30px #000b}
-#menu h2,#activity h2,#reward h2{color:#ffe28a;margin:5px}
-#menu p{line-height:1.5}
-#menu button{margin:5px}
-#activity{display:none}
-#reward{display:none}
+#menu{display:none}
+#activity,#reward{display:none;position:fixed;z-index:10;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,480px);max-height:85vh;overflow:auto;background:#102b42f2;border:2px solid #f6d365;border-radius:18px;padding:18px;text-align:center;box-shadow:0 8px 30px #000b}
+#activity h2,#reward h2{color:#ffe28a;margin:5px}
 #question{font-size:22px;color:#ffe28a;margin:18px 0}
 #answer{width:90%;padding:12px;border-radius:9px;border:0;font-size:18px}
 #feedback{min-height:28px;color:#9ff5b4;margin:10px}
 #close{position:absolute;right:10px;top:10px;background:#e66;color:white}
-#hint{position:fixed;bottom:75px;left:50%;transform:translateX(-50%);z-index:4;background:#102b42dd;padding:8px 14px;border-radius:12px;text-align:center;font-size:13px;max-width:90%}
-@media(max-width:500px){#title strong{font-size:14px}#title span{font-size:10px}.panel{padding:6px}button{padding:9px;font-size:12px}}
+#hint{position:fixed;bottom:85px;left:50%;transform:translateX(-50%);z-index:4;background:#102b42dd;padding:8px 14px;border-radius:12px;text-align:center;font-size:13px;max-width:90%}
+@media(max-width:500px){
+ #title strong{font-size:14px}
+ #title span{font-size:10px}
+ .panel{padding:6px}
+ button{padding:9px;font-size:12px}
+}
 </style>
 </head>
 <body>
@@ -41,7 +43,7 @@ button:active{transform:scale(.96)}
   <strong>اللُّغَةُ الْعَرَبِيَّةُ لِلصَّفِّ الثَّالِثِ</strong>
   <span>Bahasa Arab Tahun 3 · الْمَلَابِسُ · Tema: Al-Malabis</span>
  </div>
- <div class="panel" id="score">🔑 <span id="keys">0</span>/4</div>
+ <div class="panel">🔑 <span id="keys">0</span>/4</div>
 </div>
 
 <div id="hint">Klik objek pakaian untuk belajar perkataan Arab.</div>
@@ -55,17 +57,8 @@ button:active{transform:scale(.96)}
  <button onclick="openMenu()">📚 Aktiviti</button>
 </div>
 
-<div id="menu">
- <h2>الْمَلَابِسُ</h2>
- <p>Jom belajar tajuk pakaian dalam Bahasa Arab!</p>
- <p>Hakcipta IdmI@AbdunFaqeer</p>
- <button onclick="startActivity('reading')">📖 Bacaan</button>
- <button onclick="startActivity('speaking')">🎤 Latihan Sebutan</button>
- <button onclick="startActivity('writing')">✍️ Latihan Penulisan</button>
- <button onclick="startActivity('quiz')">🧠 Kuiz</button>
- <p style="font-size:12px">Lengkapkan empat aktiviti untuk mendapatkan empat kunci dan membuka peti ganjaran.</p>
- <button onclick="document.getElementById('menu').style.display='none'">Mula Jelajah 3D</button>
-</div>
+<!-- Menu permulaan dibuang daripada paparan -->
+<div id="menu"></div>
 
 <div id="activity">
  <button id="close" onclick="closeActivity()">✕</button>
@@ -118,53 +111,71 @@ const dark=mat(0x243c54);
 
 function cube(w,h,d,material,x,y,z){
  const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
- m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m;
+ m.position.set(x,y,z);
+ m.castShadow=true;
+ m.receiveShadow=true;
+ scene.add(m);
+ return m;
 }
 
-// Bilik tunggal
+// BILIK 3D TUNGGAL
 cube(16,.25,12,floorMat,0,-.15,0);
 cube(16,6,.2,wallMat,0,2.8,-6);
 cube(.2,6,12,wallMat,-8,2.8,0);
 cube(.2,6,12,wallMat,8,2.8,0);
+
 cube(16,.25,.3,wood,0,5.8,-6);
 cube(.25,6,12,wood,-8,2.8,0);
 cube(.25,6,12,wood,8,2.8,0);
 
-// Hiasan bumbung hadapan
-cube(12,.18,.35,wood,0,5.1,5.5);
-const sign=cube(9,1.1,.18,dark,0,4.35,5.45);
-
 // Papan tajuk
+const sign=cube(9,1.1,.18,dark,0,4.35,5.45);
 function textTexture(lines){
- const c=document.createElement('canvas');c.width=1024;c.height=256;
+ const c=document.createElement('canvas');
+ c.width=1024;c.height=256;
  const ctx=c.getContext('2d');
- ctx.fillStyle='#183b56';ctx.fillRect(0,0,1024,256);
- ctx.strokeStyle='#f6d365';ctx.lineWidth=12;ctx.strokeRect(8,8,1008,240);
- ctx.textAlign='center';ctx.fillStyle='#ffe28a';
- ctx.font='bold 55px Arial';ctx.fillText(lines[0],512,95);
- ctx.fillStyle='white';ctx.font='bold 40px Arial';ctx.fillText(lines[1],512,165);
- const t=new THREE.CanvasTexture(c);
- return new THREE.MeshBasicMaterial({map:t});
+ ctx.fillStyle='#183b56';
+ ctx.fillRect(0,0,1024,256);
+ ctx.strokeStyle='#f6d365';
+ ctx.lineWidth=12;
+ ctx.strokeRect(8,8,1008,240);
+ ctx.textAlign='center';
+ ctx.fillStyle='#ffe28a';
+ ctx.font='bold 55px Arial';
+ ctx.fillText(lines[0],512,95);
+ ctx.fillStyle='white';
+ ctx.font='bold 40px Arial';
+ ctx.fillText(lines[1],512,165);
+ return new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)});
 }
 sign.material=textTexture(['الْمَلَابِسُ','BAHASA ARAB TAHUN 3']);
 
-// Tingkap dan pintu
+// Tingkap
 cube(2.2,2.2,.08,mat(0x63b9db),-5,2.5,-5.85);
 cube(2.35,.12,.12,wood,-5,3.65,-5.7);
 cube(.12,2.3,.12,wood,-6.15,2.5,-5.7);
 cube(.12,2.3,.12,wood,-3.85,2.5,-5.7);
+
+// Pintu
 cube(1.7,3,.15,wood,5,1.5,-5.8);
 cube(1.5,2.8,.08,mat(0x9b6534),5,1.5,-5.68);
 
 // Permaidani
-const rug=new THREE.Mesh(new THREE.BoxGeometry(5,.05,3),mat(0x9d3840));
-rug.position.set(0,.02,1);scene.add(rug);
+const rug=new THREE.Mesh(
+ new THREE.BoxGeometry(5,.05,3),mat(0x9d3840)
+);
+rug.position.set(0,.02,1);
+scene.add(rug);
 
 // Meja pameran
 cube(10,.35,1.2,wood,0,1.2,-2);
-for(let x of [-4.5,4.5])for(let z of [-2.4,-1.6])cube(.18,1.2,.18,wood,x,.55,z);
+for(const x of [-4.5,4.5]){
+ for(const z of [-2.4,-1.6]){
+  cube(.18,1.2,.18,wood,x,.55,z);
+ }
+}
 
-// Data pakaian
+// KOSA KATA PAKAIAN
 const items=[
  ['قَمِيصٌ','Baju','shirt',0x3498db,'هَذَا قَمِيصٌ'],
  ['بَنْطَلُونٌ','Seluar panjang','pants',0x283b75,'هَذَا بَنْطَلُونٌ'],
@@ -180,15 +191,21 @@ const items=[
 ];
 
 const objects=[];
+
 function addClothing(item,index){
  const [arabic,ms,type,color]=item;
  const group=new THREE.Group();
  const material=mat(color);
  const white=mat(0xffffff);
- const add=(geo,x,y,z,ma=material)=>{
-  const mesh=new THREE.Mesh(geo,ma);mesh.position.set(x,y,z);
-  mesh.castShadow=true;group.add(mesh);return mesh;
- };
+
+ function add(geo,x,y,z,ma=material){
+  const mesh=new THREE.Mesh(geo,ma);
+  mesh.position.set(x,y,z);
+  mesh.castShadow=true;
+  group.add(mesh);
+  return mesh;
+ }
+
  if(type==='shirt'){
   add(new THREE.BoxGeometry(1.1,1.2,.22),0,.7,0);
   add(new THREE.BoxGeometry(.38,.75,.22),-.72,.82,0);
@@ -225,35 +242,61 @@ function addClothing(item,index){
   add(new THREE.ConeGeometry(.22,.55,4),0,1.05,0);
   add(new THREE.ConeGeometry(.32,.9,4),0,.45,0);
  }
- group.position.set(-4.5+(index%6)*1.8,1.45,index<6?-1.2:-3.3);
+
+ group.position.set(
+  -4.5+(index%6)*1.8,
+  1.45,
+  index<6?-1.2:-3.3
+ );
  group.userData.item=item;
- scene.add(group);objects.push(group);
- // Label
+ scene.add(group);
+ objects.push(group);
+
+ // Label Arab dan maksud BM
  const canvas=document.createElement('canvas');
  canvas.width=512;canvas.height=120;
  const ctx=canvas.getContext('2d');
- ctx.fillStyle='#183b56';ctx.fillRect(0,0,512,120);
- ctx.fillStyle='#ffe28a';ctx.font='bold 34px Arial';ctx.textAlign='center';
+ ctx.fillStyle='#183b56';
+ ctx.fillRect(0,0,512,120);
+ ctx.fillStyle='#ffe28a';
+ ctx.font='bold 34px Arial';
+ ctx.textAlign='center';
  ctx.fillText(arabic,256,48);
- ctx.fillStyle='white';ctx.font='26px Arial';ctx.fillText(ms,256,91);
- const label=new THREE.Mesh(new THREE.PlaneGeometry(1.65,.4),
-  new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(canvas),transparent:true}));
- label.position.set(0,-.85,0);group.add(label);
+ ctx.fillStyle='white';
+ ctx.font='26px Arial';
+ ctx.fillText(ms,256,91);
+
+ const label=new THREE.Mesh(
+  new THREE.PlaneGeometry(1.65,.4),
+  new THREE.MeshBasicMaterial({
+   map:new THREE.CanvasTexture(canvas),
+   transparent:true
+  })
+ );
+ label.position.set(0,-.85,0);
+ group.add(label);
 }
 items.forEach(addClothing);
 
-// Peti ganjaran
+// PETI GANJARAN
 const chest=new THREE.Group();
-const chestBase=new THREE.Mesh(new THREE.BoxGeometry(1.4,.8,.9),wood);
-chestBase.position.y=.45;chest.add(chestBase);
-const lid=new THREE.Mesh(new THREE.BoxGeometry(1.45,.25,.95),gold);
-lid.position.y=.95;chest.add(lid);
+const chestBase=new THREE.Mesh(
+ new THREE.BoxGeometry(1.4,.8,.9),wood
+);
+chestBase.position.y=.45;
+chest.add(chestBase);
+const lid=new THREE.Mesh(
+ new THREE.BoxGeometry(1.45,.25,.95),gold
+);
+lid.position.y=.95;
+chest.add(lid);
 chest.position.set(6,.05,3);
 scene.add(chest);
 
-// Raycast klik objek
+// KLIK OBJEK PAKAIAN
 const raycaster=new THREE.Raycaster();
 const pointer=new THREE.Vector2();
+
 renderer.domElement.addEventListener('pointerdown',e=>{
  pointer.x=(e.clientX/innerWidth)*2-1;
  pointer.y=-(e.clientY/innerHeight)*2+1;
@@ -265,34 +308,60 @@ renderer.domElement.addEventListener('pointerdown',e=>{
   if(obj.userData.item)showWord(obj.userData.item);
  }
 });
+
 function showWord(item){
  document.getElementById('hint').innerHTML=
  `<b style="font-size:22px">${item[0]}</b><br>${item[1]}<br>${item[4]}`;
  speak(item[0]);
 }
 
-// Kamera orbit ringkas
+// KAWALAN KAMERA
 let dragging=false,lastX=0,lastY=0,angle=0,camY=5;
-renderer.domElement.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;lastY=e.clientY});
+
+renderer.domElement.addEventListener('pointerdown',e=>{
+ dragging=true;
+ lastX=e.clientX;
+ lastY=e.clientY;
+});
 window.addEventListener('pointerup',()=>dragging=false);
 window.addEventListener('pointermove',e=>{
  if(!dragging)return;
  angle-=(e.clientX-lastX)*.006;
  camY=Math.max(1.5,Math.min(12,camY+(e.clientY-lastY)*.025));
- lastX=e.clientX;lastY=e.clientY;
+ lastX=e.clientX;
+ lastY=e.clientY;
  updateCamera();
 });
+
 function updateCamera(){
- camera.position.set(Math.sin(angle)*12,camY,Math.cos(angle)*12);
+ camera.position.set(
+  Math.sin(angle)*12,
+  camY,
+  Math.cos(angle)*12
+ );
  camera.lookAt(0,1,0);
 }
-window.cameraRotate=()=>{angle+=.6;updateCamera()};
-window.topView=()=>{camera.position.set(0,17,.1);camera.lookAt(0,0,0)};
-window.resetView=()=>{angle=0;camY=5;updateCamera()};
-window.zoomIn=()=>{camera.position.multiplyScalar(.88);camera.lookAt(0,1,0)};
-window.zoomOut=()=>{camera.position.multiplyScalar(1.12);camera.lookAt(0,1,0)};
+window.cameraRotate=()=>{
+ angle+=.6;
+ updateCamera();
+};
+window.topView=()=>{
+ camera.position.set(0,17,.1);
+ camera.lookAt(0,0,0);
+};
+window.resetView=()=>{
+ angle=0;camY=5;updateCamera();
+};
+window.zoomIn=()=>{
+ camera.position.multiplyScalar(.88);
+ camera.lookAt(0,1,0);
+};
+window.zoomOut=()=>{
+ camera.position.multiplyScalar(1.12);
+ camera.lookAt(0,1,0);
+};
 
-// Aktiviti
+// AKTIVITI PEMBELAJARAN
 const sentences=[
  ['هَذَا قَمِيصٌ','Ini baju.'],
  ['هَذَا بَنْطَلُونٌ','Ini seluar panjang.'],
@@ -306,70 +375,146 @@ const sentences=[
  ['هَذِهِ مِحْفَظَةٌ','Ini dompet.'],
  ['هَذِهِ رِبْطَةُ الْعُنُقِ','Ini tali leher.']
 ];
+
 const demonstratives=[
- ['هَذَا','Ini (lelaki / muzakkar)'],
- ['هَذِهِ','Ini (perempuan / muannas)'],
- ['ذَلِكَ','Itu (lelaki / muzakkar)'],
- ['تِلْكَ','Itu (perempuan / muannas)']
+ ['هَذَا','Ini (muzakkar)'],
+ ['هَذِهِ','Ini (muannas)'],
+ ['ذَلِكَ','Itu (muzakkar)'],
+ ['تِلْكَ','Itu (muannas)']
 ];
-let mode='',questions=[],qIndex=0,completed=[false,false,false,false];
+
+let mode='',questions=[],qIndex=0;
+let completed=[false,false,false,false];
 let stars=0,gems=0,keys=0;
 
 function speak(text){
  if(!('speechSynthesis' in window))return;
  speechSynthesis.cancel();
  const u=new SpeechSynthesisUtterance(text);
- u.lang='ar-SA';u.rate=.78;speechSynthesis.speak(u);
+ u.lang='ar-SA';
+ u.rate=.78;
+ speechSynthesis.speak(u);
 }
-window.openMenu=()=>document.getElementById('menu').style.display='block';
+
+// Butang Aktiviti membuka pilihan aktiviti sahaja
+window.openMenu=()=>{
+ const box=document.getElementById('activity');
+ box.style.display='block';
+ document.getElementById('actTitle').textContent='Pilih Aktiviti';
+ document.getElementById('progress').textContent='Pilih satu aktiviti pembelajaran';
+ document.getElementById('question').textContent='الْمَلَابِسُ';
+ document.getElementById('feedback').textContent='';
+ document.getElementById('next').style.display='none';
+
+ const options=document.getElementById('options');
+ options.innerHTML='';
+ const choices=[
+  ['📖 Bacaan','reading'],
+  ['🎤 Latihan Sebutan','speaking'],
+  ['✍️ Latihan Penulisan','writing'],
+  ['🧠 Kuiz','quiz']
+ ];
+ choices.forEach(([label,value])=>{
+  const b=document.createElement('button');
+  b.textContent=label;
+  b.style.margin='6px';
+  b.onclick=()=>startActivity(value);
+  options.appendChild(b);
+ });
+};
 
 window.startActivity=(m)=>{
  mode=m;qIndex=0;
- document.getElementById('menu').style.display='none';
- document.getElementById('activity').style.display='block';
- const titles={reading:'📖 Bacaan',speaking:'🎤 Latihan Sebutan',writing:'✍️ Latihan Penulisan',quiz:'🧠 Kuiz'};
+ const titles={
+  reading:'📖 Bacaan',
+  speaking:'🎤 Latihan Sebutan',
+  writing:'✍️ Latihan Penulisan',
+  quiz:'🧠 Kuiz'
+ };
  document.getElementById('actTitle').textContent=titles[m];
- questions=items.map((item,i)=>({arabic:item[0],ms:item[1],sentence:item[4]}));
- if(m==='reading')questions=questions.concat(sentences.map(x=>({arabic:x[0],ms:x[1]})));
- if(m==='writing')questions=questions.concat(demonstratives.map(x=>({arabic:x[0],ms:x[1]})));
+ questions=items.map(item=>({
+  arabic:item[0],ms:item[1],sentence:item[4]
+ }));
+
+ if(m==='reading'){
+  questions=questions.concat(
+   sentences.map(x=>({arabic:x[0],ms:x[1]}))
+  );
+ }
+ if(m==='writing'){
+  questions=questions.concat(
+   demonstratives.map(x=>({arabic:x[0],ms:x[1]}))
+  );
+ }
  renderQuestion();
 };
 
 function renderQuestion(){
  const q=questions[qIndex];
- document.getElementById('progress').textContent=`Soalan ${qIndex+1} / ${questions.length}`;
+ document.getElementById('progress').textContent=
+ `Soalan ${qIndex+1} / ${questions.length}`;
  document.getElementById('feedback').textContent='';
  document.getElementById('next').style.display='none';
+
  const box=document.getElementById('options');
  box.innerHTML='';
+
  if(mode==='reading'){
-  document.getElementById('question').innerHTML=`<div style="font-size:34px">${q.arabic}</div><p>${q.ms}</p>`;
-  const b=document.createElement('button');b.textContent='🔊 Dengar Sebutan';
-  b.onclick=()=>speak(q.arabic);box.appendChild(b);
-  const b2=document.createElement('button');b2.textContent='Saya Sudah Baca';
-  b2.onclick=correct;box.appendChild(b2);
+  document.getElementById('question').innerHTML=
+   `<div style="font-size:34px">${q.arabic}</div><p>${q.ms}</p>`;
+  const b=document.createElement('button');
+  b.textContent='🔊 Dengar Sebutan';
+  b.onclick=()=>speak(q.arabic);
+  box.appendChild(b);
+  const b2=document.createElement('button');
+  b2.textContent='Saya Sudah Baca';
+  b2.onclick=correct;
+  box.appendChild(b2);
+
  }else if(mode==='speaking'){
-  document.getElementById('question').innerHTML=`Sebut perkataan ini:<br><strong style="font-size:36px">${q.arabic}</strong><br>${q.ms}`;
-  const b=document.createElement('button');b.textContent='🎤 Mula Sebut';
-  b.onclick=recognize;box.appendChild(b);
-  const b2=document.createElement('button');b2.textContent='Dengar Contoh';
-  b2.onclick=()=>speak(q.arabic);box.appendChild(b2);
+  document.getElementById('question').innerHTML=
+   `Sebut perkataan ini:<br><strong style="font-size:36px">${q.arabic}</strong><br>${q.ms}`;
+  const b=document.createElement('button');
+  b.textContent='🎤 Mula Sebut';
+  b.onclick=recognize;
+  box.appendChild(b);
+  const b2=document.createElement('button');
+  b2.textContent='Dengar Contoh';
+  b2.onclick=()=>speak(q.arabic);
+  box.appendChild(b2);
+
  }else if(mode==='writing'){
-  document.getElementById('question').innerHTML=`Tulis dalam Bahasa Arab:<br><b>${q.ms}</b>`;
-  const input=document.createElement('input');input.id='answer';input.placeholder='Taip jawapan Arab di sini';
+  document.getElementById('question').innerHTML=
+   `Tulis dalam Bahasa Arab:<br><b>${q.ms}</b>`;
+  const input=document.createElement('input');
+  input.id='answer';
+  input.placeholder='Taip jawapan Arab di sini';
   box.appendChild(input);
-  const b=document.createElement('button');b.textContent='Semak Jawapan';
-  b.onclick=()=>checkText(input.value,q.arabic);box.appendChild(b);
+  const b=document.createElement('button');
+  b.textContent='Semak Jawapan';
+  b.onclick=()=>checkText(input.value,q.arabic);
+  box.appendChild(b);
+
  }else{
-  document.getElementById('question').innerHTML=`Apakah maksud perkataan ini?<br><b style="font-size:36px">${q.arabic}</b>`;
-  const choices=[q.ms,...items.filter(x=>x[1]!==q.ms).sort(()=>Math.random()-.5).slice(0,3).map(x=>x[1])].sort(()=>Math.random()-.5);
+  document.getElementById('question').innerHTML=
+   `Apakah maksud perkataan ini?<br><b style="font-size:36px">${q.arabic}</b>`;
+  const choices=[
+   q.ms,
+   ...items.filter(x=>x[1]!==q.ms)
+    .sort(()=>Math.random()-.5)
+    .slice(0,3).map(x=>x[1])
+  ].sort(()=>Math.random()-.5);
+
   choices.forEach(c=>{
-   const b=document.createElement('button');b.textContent=c;b.style.margin='5px';
+   const b=document.createElement('button');
+   b.textContent=c;
+   b.style.margin='5px';
    b.onclick=()=>c===q.ms?correct():wrong();
    box.appendChild(b);
   });
  }
 }
+
 function correct(){
  stars++;gems++;
  document.getElementById('feedback').textContent='✓ Betul! ممتاز';
@@ -377,53 +522,82 @@ function correct(){
  document.getElementById('gems').textContent=gems;
  document.getElementById('next').style.display='inline-block';
 }
+
 function wrong(){
  document.getElementById('feedback').textContent='Belum tepat. Cuba lagi!';
 }
+
 function checkText(value,answer){
- const clean=s=>s.replace(/[\u064B-\u065F\u0670]/g,'').replace(/\s/g,'').trim();
- if(clean(value)===clean(answer))correct();else wrong();
+ const clean=s=>s
+  .replace(/[\u064B-\u065F\u0670]/g,'')
+  .replace(/\s/g,'').trim();
+ if(clean(value)===clean(answer))correct();
+ else wrong();
 }
+
 function recognize(){
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SR){document.getElementById('feedback').textContent='Pengecaman suara tidak disokong. Dengar contoh dan baca dengan kuat.';return}
- const rec=new SR();rec.lang='ar-SA';rec.interimResults=false;
+ if(!SR){
+  document.getElementById('feedback').textContent=
+   'Pengecaman suara tidak disokong oleh pelayar ini.';
+  return;
+ }
+ const rec=new SR();
+ rec.lang='ar-SA';
+ rec.interimResults=false;
  document.getElementById('feedback').textContent='Sedang mendengar...';
  rec.onresult=e=>{
   const said=e.results[0][0].transcript;
-  document.getElementById('feedback').textContent='Anda menyebut: '+said;
-  // Pengesahan sebutan oleh murid/guru; boleh cuba sekali lagi.
+  document.getElementById('feedback').textContent=
+   'Anda menyebut: '+said;
   document.getElementById('next').style.display='inline-block';
  };
- rec.onerror=()=>document.getElementById('feedback').textContent='Suara tidak dapat dikesan. Cuba sekali lagi.';
+ rec.onerror=()=>{
+  document.getElementById('feedback').textContent=
+   'Suara tidak dapat dikesan. Cuba sekali lagi.';
+ };
  rec.start();
 }
+
 window.nextQuestion=()=>{
  qIndex++;
  if(qIndex>=questions.length){
   const index=['reading','speaking','writing','quiz'].indexOf(mode);
-  if(!completed[index]){completed[index]=true;keys++}
+  if(!completed[index]){
+   completed[index]=true;
+   keys++;
+  }
   document.getElementById('keys').textContent=keys;
   document.getElementById('question').innerHTML='🎉 Aktiviti selesai!';
   document.getElementById('options').innerHTML='';
   document.getElementById('progress').textContent='Tahniah!';
   document.getElementById('feedback').textContent='Anda memperoleh satu kunci!';
   document.getElementById('next').style.display='none';
-  if(keys===4)setTimeout(()=>document.getElementById('reward').style.display='block',700);
- }else renderQuestion();
-};
-window.closeActivity=()=>{
- document.getElementById('activity').style.display='none';
- document.getElementById('hint').textContent='Klik objek pakaian untuk belajar perkataan Arab.';
+
+  if(keys===4){
+   setTimeout(()=>{
+    document.getElementById('reward').style.display='block';
+   },700);
+  }
+ }else{
+  renderQuestion();
+ }
 };
 
-// Animasi peti
+window.closeActivity=()=>{
+ document.getElementById('activity').style.display='none';
+ document.getElementById('hint').textContent=
+ 'Klik objek pakaian untuk belajar perkataan Arab.';
+};
+
+// ANIMASI
 function animate(){
  requestAnimationFrame(animate);
  chest.rotation.y=Math.sin(Date.now()*.001)*.08;
  renderer.render(scene,camera);
 }
 animate();
+
 window.addEventListener('resize',()=>{
  camera.aspect=innerWidth/innerHeight;
  camera.updateProjectionMatrix();
