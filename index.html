@@ -13,6 +13,8 @@ body{background:#9bd5e9;color:white}
 #hud{position:fixed;z-index:5;left:8px;top:8px;padding:8px 10px;background:#142d43ed;border:1px solid var(--gold);border-radius:11px;font-size:12px;line-height:1.7}
 #hint{position:fixed;z-index:5;bottom:72px;left:50%;transform:translateX(-50%);max-width:94vw;width:max-content;text-align:center;background:#142d43e8;border-radius:10px;padding:8px 12px;font-size:12px}
 #toolbar{position:fixed;z-index:6;bottom:8px;left:0;width:100%;display:flex;gap:7px;justify-content:center;flex-wrap:wrap;padding:0 7px}
+#zoomControls{position:fixed;z-index:8;right:12px;top:14px;display:flex;flex-direction:column;gap:8px}
+#zoomControls button{width:46px;height:46px;padding:0;font-size:27px;border-radius:13px;background:#17354e;color:#ffe39a;border:1px solid #f0ca70;box-shadow:0 3px 0 #081725}
 button{border:0;border-radius:10px;padding:10px 13px;background:#f0ca70;color:#34250d;font-weight:bold;font-size:13px;cursor:pointer;box-shadow:0 3px 0 #a67d36}
 button:active{transform:translateY(2px);box-shadow:0 1px 0 #a67d36}
 #panel{display:none;position:fixed;z-index:20;inset:0;overflow:auto;background:#081725f2;padding:12px}
@@ -58,6 +60,10 @@ window.addEventListener('unhandledrejection',function(){
 
 <div id="hint">Satu bilik pembelajaran. Seret skrin untuk pusing 360°. Tekan objek pakaian untuk belajar.</div>
 
+<div id="zoomControls" aria-label="Kawalan zum">
+ <button id="zoomIn" title="Zum masuk">＋</button>
+ <button id="zoomOut" title="Zum keluar">－</button>
+</div>
 <div id="toolbar">
  <button id="home">🏠 Paparan Bilik</button>
  <button id="top">⬆ Pandangan Atas</button>
@@ -96,29 +102,48 @@ renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 document.querySelector('#scene').appendChild(renderer.domElement);
 renderer.domElement.style.touchAction='none';
-// Kawalan orbit terbina dalam: tiada OrbitControls atau import modul kedua.
+// Kawalan orbit lancar dengan drag, pinch dua jari dan zum butang.
 class SmoothOrbit {
  constructor(cam,el){
   this.camera=cam;this.element=el;this.target=new THREE.Vector3(0,4.2,0);
-  this.enableDamping=true;this.dampingFactor=.12;
+  this.enableDamping=true;this.dampingFactor=.14;
   this.minDistance=6;this.maxDistance=48;
   this.theta=0;this.phi=1.15;this.radius=cam.position.distanceTo(this.target);
   this.goalTheta=this.theta;this.goalPhi=this.phi;this.goalRadius=this.radius;
-  this.drag=false;this.lastX=0;this.lastY=0;
+  this.pointers=new Map();this.lastX=0;this.lastY=0;this.lastPinch=0;
   el.style.touchAction='none';
-  el.addEventListener('pointerdown',e=>{this.drag=true;this.lastX=e.clientX;this.lastY=e.clientY;el.setPointerCapture?.(e.pointerId)});
-  el.addEventListener('pointermove',e=>{
-   if(!this.drag)return;
-   const dx=e.clientX-this.lastX,dy=e.clientY-this.lastY;
-   this.lastX=e.clientX;this.lastY=e.clientY;
-   this.goalTheta-=dx*.006;
-   this.goalPhi=Math.max(.035,Math.min(Math.PI-.035,this.goalPhi+dy*.006));
+  el.addEventListener('pointerdown',e=>{
+   this.pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+   if(this.pointers.size===1){this.lastX=e.clientX;this.lastY=e.clientY;}
+   if(this.pointers.size===2)this.lastPinch=this.pinchDistance();
+   try{el.setPointerCapture(e.pointerId)}catch(_){}
   });
-  const stop=()=>{this.drag=false};
-  el.addEventListener('pointerup',stop);el.addEventListener('pointercancel',stop);
-  el.addEventListener('wheel',e=>{e.preventDefault();this.goalRadius=Math.max(this.minDistance,Math.min(this.maxDistance,this.goalRadius+e.deltaY*.025))},{passive:false});
+  el.addEventListener('pointermove',e=>{
+   if(!this.pointers.has(e.pointerId))return;
+   this.pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+   if(this.pointers.size===1){
+    const dx=e.clientX-this.lastX,dy=e.clientY-this.lastY;
+    this.goalTheta-=dx*.006;
+    this.goalPhi=Math.max(.035,Math.min(Math.PI-.035,this.goalPhi+dy*.006));
+    this.lastX=e.clientX;this.lastY=e.clientY;
+   }else if(this.pointers.size>=2){
+    const d=this.pinchDistance();
+    if(this.lastPinch>0)this.zoomBy((this.lastPinch-d)*.055);
+    this.lastPinch=d;
+   }
+  });
+  const release=e=>{this.pointers.delete(e.pointerId);this.lastPinch=this.pointers.size===2?this.pinchDistance():0;};
+  el.addEventListener('pointerup',release);el.addEventListener('pointercancel',release);
+  el.addEventListener('wheel',e=>{e.preventDefault();this.zoomBy(e.deltaY*.025)},{passive:false});
   this.update();
  }
+ pinchDistance(){
+  const a=[...this.pointers.values()];
+  if(a.length<2)return 0;
+  return Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);
+ }
+ zoomBy(amount){this.goalRadius=Math.max(this.minDistance,Math.min(this.maxDistance,this.goalRadius+amount));}
+ setZoom(distance){this.goalRadius=Math.max(this.minDistance,Math.min(this.maxDistance,distance));}
  update(){
   const k=this.enableDamping?this.dampingFactor:1;
   this.theta+=(this.goalTheta-this.theta)*k;
@@ -130,8 +155,7 @@ class SmoothOrbit {
    this.target.y+this.radius*Math.cos(this.phi),
    this.target.z+this.radius*sin*Math.cos(this.theta)
   );
-  this.camera.up.set(0,1,0);
-  this.camera.lookAt(this.target);
+  this.camera.up.set(0,1,0);this.camera.lookAt(this.target);
  }
 }
 const controls=new SmoothOrbit(camera,renderer.domElement);
@@ -284,6 +308,41 @@ makeAccessory(8,3.5,2.2,1.5,clothingColors[3]);
 makeAccessory(9,7,2.2,1.5,clothingColors[4]);
 makeAccessory(10,0,2.4,5.0,clothingColors[0]);
 
+/* RAK PAMERAN PAKAIAN TAMBAHAN — ruang lebih penuh dan pakaian jelas kelihatan */
+function rail(x,z){
+ cylinder(.07,.07,8,x,4.5,z,0x8b6338).rotation.z=Math.PI/2;
+ cylinder(.09,.09,7.4,x,5.25,z,0xb58a4f).rotation.z=Math.PI/2;
+ for(let i=0;i<5;i++){
+  const hx=x-3.1+i*1.55;
+  cylinder(.035,.035,.85,hx,4.75,z,0x9b7042);
+  // hanger shoulders
+  const h1=box(.06,.06,.06,hx-.25,4.65,z,0xb58a4f);
+  const h2=box(.06,.06,.06,hx+.25,4.65,z,0xb58a4f);
+ }
+}
+rail(-7.9,2.8);rail(7.9,2.8);
+// Pakaian gantung tambahan: baju, seluar dan gaun dalam beberapa warna.
+makeShirt(-9.0,3.55,2.7,0x4b86c6,0);
+makeShirt(-7.0,3.55,2.7,0xe0a44c,0);
+makeShirt(-5.0,3.55,2.7,0x6b9b70,0);
+makeTrousers(5.0,3.55,2.7,0x315b91,1);
+makeTrousers(7.0,3.55,2.7,0x454b59,1);
+makeDress(9.0,3.55,2.7,0xc66c91,3);
+// Rak kasut dan aksesori di bahagian tepi bilik.
+box(4.2,.18,.8,-7.7,1.0,-6.7,0x80532e);
+box(4.2,.18,.8,-7.7,2.0,-6.7,0x80532e);
+for(let i=0;i<3;i++){
+ const shoe= new THREE.Group();
+ const sole=new THREE.Mesh(new THREE.BoxGeometry(.85,.16,.38),mat(0x343a43));shoe.add(sole);
+ const upper=new THREE.Mesh(new THREE.BoxGeometry(.62,.28,.34),mat([0x202a38,0xeeeeea,0x8b4d36][i]));upper.position.set(.05,.18,0);shoe.add(upper);
+ shoe.position.set(-9+i*1.25,2.25,-6.55);scene.add(shoe);
+}
+box(4.2,.18,.8,7.7,1.0,-6.7,0x80532e);
+box(4.2,.18,.8,7.7,2.0,-6.7,0x80532e);
+for(let i=0;i<4;i++){
+ const folded=box(.7,.18,.55,6.2+i*1.0,2.22,-6.65,[0x4b86c6,0xc66c91,0xe0a44c,0x6b9b70][i]);
+}
+
 /* Decorative floor mat and shelves */
 box(8,.08,3,0,.28,6.2,0x9d7850);
 for(let i=0;i<4;i++){
@@ -432,6 +491,8 @@ next.addEventListener('click',nextQuestion);
 back.addEventListener('click',()=>{if(back.textContent==='Tutup Menu')panel.style.display='none';else openMenu()});
 document.getElementById('close').addEventListener('click',()=>panel.style.display='none');
 document.getElementById('activities').addEventListener('click',openMenu);
+document.getElementById('zoomIn').addEventListener('click',()=>controls.zoomBy(-4));
+document.getElementById('zoomOut').addEventListener('click',()=>controls.zoomBy(4));
 document.getElementById('home').addEventListener('click',()=>{
  panel.style.display='none';controls.target.set(0,3,0);controls.goalTheta=0;controls.goalPhi=1.15;controls.goalRadius=31;controls.theta=0;controls.phi=1.15;controls.radius=31;
 });
